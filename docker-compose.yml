@@ -29,6 +29,7 @@ x-backend-env: &backend-env
   CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
   APP_BASE_URL: ${APP_BASE_URL:-http://localhost:3000}
   SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
+  DEMO_PASSWORD: ${DEMO_PASSWORD:-} # only read by `make seed`
 
 x-backend-base: &backend-base
   build:
@@ -44,6 +45,17 @@ x-backend-base: &backend-base
     redis:
       condition: service_healthy
   restart: unless-stopped
+
+# Workers and Beat start only after the API container is healthy, which means
+# the database migrations have finished (the API runs them on start).
+x-worker-depends: &worker-depends
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+    backend:
+      condition: service_healthy
 
 services:
   postgres:
@@ -106,7 +118,7 @@ services:
       start_period: 20s
 
   worker:
-    <<: *backend-base
+    <<: [*worker-depends, *backend-base]
     # "default" queue: emails, the event dispatcher, later workflow steps.
     command: >
       celery -A app.workers.celery_app worker
@@ -114,7 +126,7 @@ services:
       --hostname relay-worker@%h
 
   worker-ai:
-    <<: *backend-base
+    <<: [*worker-depends, *backend-base]
     # "ai" queue: one AI job at a time, because a local model uses the whole CPU.
     command: >
       celery -A app.workers.celery_app worker
@@ -122,7 +134,7 @@ services:
       --hostname relay-ai@%h
 
   beat:
-    <<: *backend-base
+    <<: [*worker-depends, *backend-base]
     command: >
       celery -A app.workers.celery_app beat
       --loglevel INFO --schedule /tmp/celerybeat-schedule

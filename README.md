@@ -1,94 +1,119 @@
 # Relay — AI Sales & Customer Engagement Platform
 
-Relay helps real estate agencies, marketing agencies and service businesses
-capture inquiries, qualify leads with a **local AI model**, manage a sales
-pipeline, reply to customers with AI drafts that **a person approves**, book
-meetings and automate follow-ups. Everything is free and runs on your own computer.
+Relay is a multi-company CRM for real estate agencies and service businesses. It
+captures website inquiries, **qualifies leads with a local AI model**, runs a
+drag-and-drop sales pipeline, drafts customer replies with AI that **a person
+must approve before anything is sent**, books meetings without double-booking,
+and automates follow-ups with a visual workflow builder.
 
-> **Status: Phases 1–3 written (foundation; sign-in, organizations & team;
-> inquiry form, deduplication & leads). Not yet run on a Mac.**
-> See [`docs/IMPLEMENTATION_PROGRESS.md`](docs/IMPLEMENTATION_PROGRESS.md).
+Everything runs on one laptop, for free: no cloud AI, no paid services, and no
+email leaves the machine during development (Mailpit catches it).
+
+> Portfolio project. Status of every phase: [`docs/IMPLEMENTATION_PROGRESS.md`](docs/IMPLEMENTATION_PROGRESS.md).
+> A 10-minute walkthrough: [`docs/DEMO_GUIDE.md`](docs/DEMO_GUIDE.md).
+
+## What it does
+
+| Area | Highlights |
+|---|---|
+| **Lead capture** | Public inquiry form per company; deduplication by email/phone that holds under concurrent submissions (advisory locks + a unique index); every inquiry kept as received; CSV import with column matching, preview and a background job |
+| **AI qualification** | Local Ollama model returns validated JSON (score, priority, summary, missing info); scoring rules stay in code; low-confidence results go to human review; a rule-based provider for machines without the model |
+| **Pipeline** | Kanban board with keyboard-accessible drag and drop, optimistic concurrency (no lost updates), won/lost reasons |
+| **Inbox & AI drafts** | Conversations per lead; AI reply drafts, sentiment and summaries; approval flow; idempotent sending (an email is never sent twice) |
+| **Calendar** | Meetings with working hours, conflict detection, reminders, `.ics` export |
+| **Automations** | Visual builder (triggers, conditions, AI steps, approvals, waits); versioned workflows; retries with back-off; loop protection; test runs |
+| **Dashboard** | KPIs vs previous period, 12-week chart, pipeline value, sources, "next steps", automation health; CSV export; per-person layout |
+| **Team & security** | Organizations isolated with row-level security in PostgreSQL; Owner/Admin/Manager/Agent plus custom roles; invitations; audit log; email verification; session management |
+
+## Architecture
+
+```
+Browser ──► Next.js (React, TypeScript) ──/api──► FastAPI ──► PostgreSQL 16 (RLS)
+                                                    │
+                                     outbox events  ▼
+                                   Redis ◄── Celery workers + Beat ──► Ollama (local AI)
+                                                    └──► Mailpit (SMTP, dev)
+```
+
+- **Multi-tenancy, two layers:** every query filters by organization, and
+  PostgreSQL row-level security (`FORCE RLS`, a non-owner app role) refuses
+  anything else, even if a query forgets.
+- **Reliable background work:** an outbox table + dispatcher, idempotency keys,
+  `FOR UPDATE SKIP LOCKED`, resumable jobs and a stale-task sweeper.
+- **AI is an assistant, not an authority:** outputs are schema-validated,
+  scores are computed by code, and emails need human approval.
+
+Details: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) ·
+[`docs/SECURITY.md`](docs/SECURITY.md) · [`docs/DATABASE.md`](docs/DATABASE.md) ·
+[`docs/API.md`](docs/API.md) · [`docs/AI_INTEGRATION.md`](docs/AI_INTEGRATION.md) ·
+[`docs/WORKFLOW_ENGINE.md`](docs/WORKFLOW_ENGINE.md)
 
 ## Stack
 
 | Layer | Technology |
 |---|---|
-| Frontend | Next.js, React, TypeScript, Tailwind CSS, shadcn-style components (Radix), TanStack Query, Recharts*, React Flow*, dnd-kit*, React Hook Form*, Zod* |
-| Backend | Python 3.12, FastAPI, SQLAlchemy 2, Pydantic, Alembic |
-| Data | PostgreSQL 16 |
-| Background jobs | Redis, Celery, Celery Beat |
-| AI | Ollama with a small open model (Phase 5) |
+| Frontend | Next.js 16, React 19, TypeScript, Tailwind CSS 4, Radix UI, TanStack Query, dnd-kit; charts and the workflow canvas are hand-built SVG |
+| Backend | Python 3.12, FastAPI, Pydantic 2, SQLAlchemy 2, Alembic (SQL migrations) |
+| Data & jobs | PostgreSQL 16, Redis, Celery + Beat |
+| AI | Ollama (`llama3.2:3b` by default), behind a provider adapter |
 | Email (dev) | Mailpit |
-| Tooling | Docker Compose, uv, Pytest, Vitest, Playwright*, Ruff, mypy, ESLint, Bandit, GitHub Actions |
-
-\* added in the phase that first needs it.
-
-## Prerequisites
-
-macOS 15+, Docker Desktop, Node.js 22, uv, Git, and (from Phase 5) Ollama.
-Step-by-step instructions: [`docs/PHASE_0_SETUP.md`](docs/PHASE_0_SETUP.md).
-Check your machine any time with `make check-env` (read-only).
+| Quality | Pytest (API, RLS, migrations, a generated permission matrix), Vitest, Playwright + axe, Ruff, mypy, ESLint, Bandit, pip-audit, GitHub Actions |
 
 ## Run it
 
-**First time only:** move the `Makefile` and the CI workflow into place as
-described in [`to-install/README.md`](to-install/README.md) (Claude can't write
-files that run commands into your folder).
+Needs macOS (or Linux), Docker Desktop, Node.js 22, uv, and the Ollama app for
+live AI. Setup notes: [`docs/PHASE_0_SETUP.md`](docs/PHASE_0_SETUP.md);
+`make check-env` checks your machine (read-only).
 
 ```bash
-cd "/Users/dev/Public/Relay project/relay"
-make setup     # first time only: creates .env, installs frontend packages, locks backend packages
-make up        # starts PostgreSQL, Redis, Mailpit, API, worker, Beat in Docker
-make web       # starts the frontend (keep this Terminal open)
+make setup     # first time: .env, frontend packages, backend lock file
+make up        # PostgreSQL, Redis, Mailpit, API, workers, Beat (Docker)
+make seed      # optional, on an empty database: demo companies, team, 60 leads, history
+make web       # frontend on http://localhost:3000
 ```
-
-Open:
 
 | URL | What |
 |---|---|
-| http://localhost:3000 | Relay: sign up or sign in |
-| http://localhost:3000/f/your-org-slug | Your public inquiry form (link in Settings → Organization) |
-| http://localhost:3000/system-status | System status (after sign-in, Developer section of the sidebar) |
-| http://localhost:3000/dev/design-system | Living design system — compare with `design/boards/Main.dc.html` |
-| http://localhost:8000/api/v1/docs | Interactive API documentation |
-| http://localhost:8025 | Mailpit test inbox |
+| http://localhost:3000 | Relay |
+| http://localhost:3000/f/skyline-realty | A public inquiry form (after `make seed`) |
+| http://localhost:8000/api/v1/docs | Interactive API docs |
+| http://localhost:8025 | Mailpit (every email Relay "sends") |
 
-Stop with `make down` (data is kept). `make help` lists every command.
+`make down` stops everything (data kept); `make reset` deletes local data
+(asks first); `make help` lists all commands.
 
-## Test
+## Tests
 
 ```bash
-make test               # backend (Pytest, in Docker) + frontend (Vitest)
-make test-integration   # backend tests against the running services
-make lint               # Ruff + ESLint
-make typecheck          # mypy + tsc
-make security           # Bandit, pip-audit, npm audit
+make test        # backend (Pytest in Docker, real PostgreSQL) + frontend (Vitest)
+make e2e         # browser journeys + accessibility checks (Playwright; needs `make up`)
+make perf        # response times with 5,000 leads, in a throw-away organization
+make lint        # Ruff + ESLint
+make typecheck   # mypy + tsc
+make security    # Bandit, pip-audit, npm audit
 ```
 
-## Environment variables
-
-See [`.env.example`](.env.example) — every variable is explained there.
-`make setup` copies it to `.env` (ignored by git; never commit secrets).
+The backend suite covers, among others: row-level security isolation,
+concurrent duplicate submissions, workflow retries that never send an email
+twice, dashboard numbers on a fixed dataset, every endpoint × every role
+(403/401), and every migration down and up again.
 
 ## Troubleshooting
 
 | Problem | Fix |
 |---|---|
-| System status says "Can't reach the Relay API" | Run `make up`, wait ~30 s, then `make ps` — `backend` should be "healthy". `make logs-backend` shows errors. |
-| Port already in use | `make check-env` shows which program uses it; stop it or change the port in `docker-compose.yml`. |
-| Ollama shows Offline | Open the Ollama app (llama icon in the menu bar). Optional until Phase 5. |
-| Celery worker shows Offline | `make logs-worker`; then `make restart`. |
-| Mac becomes slow | Docker Desktop → Settings → Resources → Memory 5 GB. Close unused browser tabs. |
-| `npm install` fails on a version | Paste the error to Claude; versions were chosen without network access and may need one adjustment. |
+| "Can't reach the Relay API" | `make up`, wait ~30 s, `make ps` (backend "healthy"), `make logs-backend` |
+| Banner: background worker offline | `make logs-worker`, then `make restart` |
+| Banner: local AI not reachable | Open the Ollama app; AI tasks wait and retry meanwhile |
+| Port already in use | `make check-env` shows which program; stop it or change the port in `docker-compose.yml` |
+| Mac slow | Docker Desktop → Resources → Memory 5 GB |
 
 ## Project documents
 
 | File | Contents |
 |---|---|
-| `docs/RELAY_IMPLEMENTATION_PLAN.md` | Complete phased plan (Phase 0 → 12) |
-| `docs/IMPLEMENTATION_PROGRESS.md` | What is done, tested, pending |
-| `docs/ARCHITECTURE.md` | How the parts fit together |
-| `docs/LEARNING_GUIDE.md` | Concepts explained with Relay's own files |
-| `docs/DECISIONS.md` | Product/technical decisions D1–D12 |
-| `docs/phases/PHASE_1.md` | Phase 1 report and your test checklist |
-| `design/boards/` | The 29 Claude Design boards |
+| `docs/DEMO_GUIDE.md` | The demo, step by step |
+| `docs/IMPLEMENTATION_PROGRESS.md` | What is done and how it was tested |
+| `docs/phases/PHASE_*.md` | One report per phase |
+| `docs/LEARNING_GUIDE.md` | Concepts explained with Relay's own code |
+| `docs/RELAY_IMPLEMENTATION_PLAN.md`, `docs/DECISIONS.md` | The plan and the decisions behind it |

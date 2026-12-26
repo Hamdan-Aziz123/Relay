@@ -45,10 +45,47 @@ Phase 11 is done in two parts so each can be checked on your Mac.
 | `make seed` on an empty database | Your Mac | Not yet run |
 | Phone layout (browser at 390 px) | Your Mac | Not yet checked |
 
-## Part 2 (next)
+Part 1 was committed on your Mac after `make test` (fixes on the way: a real bug in the
+email-confirmation link and making the matrix test independent of FastAPI
+internals).
 
-- Playwright end-to-end journey + failure scenarios, with `axe` accessibility
-  checks (needs installing Playwright and one browser: asked first).
-- Performance: 5,000 leads, query plans, bundle size.
-- Docker review (healthchecks, restart policies, `.env.example`).
-- README for employers, final docs, DEMO_GUIDE rehearsal.
+## Part 2 (2026-12-26) — Completed · Not yet run on your Mac
+
+**Browser tests (Playwright) + accessibility (axe)** — `frontend/e2e/`, `make e2e`
+- `auth.spec.ts`: sign up (with the email banner), sign out, sign in; wrong password.
+- `leads.spec.ts`: public form inquiry twice → one lead; add a lead by hand and open it.
+- `access.spec.ts`: another organization gets "Lead not found"; a Sales Agent
+  sees no other leads and no team settings (invitation read from Mailpit).
+- `search-import.spec.ts`: ⌘K finds and opens a lead; sample CSV import
+  (preview 44 / 3 / 3, then the report from the real worker).
+- `mobile.spec.ts` (390 px): menu drawer, lead cards.
+- `accessibility.spec.ts`: axe (WCAG 2.1 A/AA) on 16 pages; serious or critical
+  problems fail the test and are listed.
+- Every test makes its own organization, so they don't depend on demo data.
+- The deeper failure scenarios (AI down, invalid AI output, meeting conflicts,
+  email outage → retry) are covered by the backend tests, which control time
+  and fake the AI; the browser tests don't repeat them.
+
+**Performance** — `make perf` (`backend/scripts/perf_check.py`)
+- Throw-away organization with 5,000 leads + 2,000 timeline entries, timings
+  of 10 common pages (median of 5, budget 300 ms) and the query plan of the leads
+  list. The bulk insert was checked on PostgreSQL 16 in Claude's sandbox; the
+  list query uses `ix_leads_org_created` (0.04 ms there).
+
+**Docker review**
+- Workers and Beat now wait until the API is healthy (migrations done) before
+  starting. Restart policies, healthchecks (PostgreSQL, Redis, API) and
+  127.0.0.1-only ports were already in place.
+- `.env.example`: `DEMO_PASSWORD` and the advanced settings documented.
+- Not changed: Mailpit stays on `:latest` (no network here to check a version tag).
+
+**README** rewritten for someone reviewing the project.
+
+**Tests**
+
+| Test | Where | Result |
+|---|---|---|
+| Perf bulk insert SQL, list query plan | PostgreSQL 16 in Claude's sandbox | Passed |
+| docker-compose.yml parses, workers depend on the API | Sandbox (YAML check) | Passed |
+| `make e2e` (11 browser tests, 16 pages checked by axe) | Your Mac | Not yet run |
+| `make perf` | Your Mac | Not yet run |

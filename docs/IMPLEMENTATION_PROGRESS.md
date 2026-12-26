@@ -20,7 +20,7 @@ _Last updated: 2026-12-26_
 | 8 | Workflow engine & builder | **Completed · Tested** | `make test` green on your Mac; failure → retry → one email demo done. See phases/PHASE_8.md, WORKFLOW_ENGINE.md |
 | 9 | AI Agent, dashboard, settings, notifications | **Completed · Tested** | Browser checks done on your Mac; the 2 failing tests were fixed (digest now names the lead; test used POST instead of PATCH). See phases/PHASE_9.md |
 | 10 | Remaining features (CSV import, ⌘K, …) | **Completed · Tested** | `make test` and browser checks done on your Mac. See phases/PHASE_10.md |
-| 11 | Quality, security, responsive, docs, demo | **In Progress (part 1 of 2 done)** | Part 1: security review, email verification, migration test, demo seed, phones. Part 2: Playwright + accessibility, performance, Docker review, README. See phases/PHASE_11.md |
+| 11 | Quality, security, responsive, docs, demo | **Completed · Partly tested** | Part 1 committed on your Mac after `make test`. Part 2 (Playwright + axe, `make perf`, Docker review, README) written; run on your Mac. See phases/PHASE_11.md |
 | 12 | Optional hosted demo | Pending | |
 
 ## Phase 0 checklist
