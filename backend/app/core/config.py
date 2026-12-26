@@ -60,6 +60,7 @@ class Settings(BaseSettings):
     login_lockout_minutes: int = Field(default=15, ge=1)
     invitation_valid_days: int = Field(default=7, ge=1)
     password_reset_valid_minutes: int = Field(default=60, ge=5)
+    email_verification_valid_hours: int = Field(default=48, ge=1)
     # The browser talks to Next.js, which forwards to the API and adds
     # X-Forwarded-For. Trust it only while the API is not reachable directly
     # from other machines (Docker binds it to 127.0.0.1).

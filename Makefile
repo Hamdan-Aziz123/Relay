@@ -9,7 +9,7 @@ BACKEND_RUN := $(COMPOSE) run --rm --no-deps backend
 
 .DEFAULT_GOAL := help
 .PHONY: help check-env setup lock up down restart ps logs logs-backend logs-worker \
-        migrate revision psql web worker-ping test test-backend test-frontend \
+        migrate revision psql seed web worker-ping test test-backend test-frontend \
         test-integration lint lint-backend lint-frontend format typecheck security gen-api reset
 
 help: ## Show this list
@@ -75,6 +75,12 @@ revision: ## Create a migration from model changes: make revision m="add leads"
 
 psql: ## Open a PostgreSQL shell
 	$(COMPOSE) exec postgres psql -U relay -d relay
+
+seed: ## Fill an EMPTY database with the demo (Skyline Realty + a second organization)
+	@echo "Pausing the workers while the demo is created (the seed does their work itself)…"
+	$(COMPOSE) stop worker worker-ai beat
+	$(COMPOSE) run --rm backend python scripts/seed_demo.py; status=$$?; \
+	$(COMPOSE) start worker worker-ai beat; exit $$status
 
 # ---------------------------------------------------------------- quality
 test: test-backend test-frontend ## Run all unit tests

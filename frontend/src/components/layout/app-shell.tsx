@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from "react";
 
+import { AppBanners } from "./app-banners";
 import { AppHeader } from "./app-header";
+import { MobileNav } from "./mobile-nav";
 import { Sidebar } from "./sidebar";
 
 const STORAGE_KEY = "relay.sidebar.collapsed";
@@ -10,6 +12,7 @@ const STORAGE_KEY = "relay.sidebar.collapsed";
 /** Sidebar + header + scrollable content area, used by every signed-in page. */
 export function AppShell({ children }: { children: React.ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   // Remember the sidebar choice in this browser (a convenience only, never data).
   useEffect(() => {
@@ -41,9 +44,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         Skip to content
       </a>
       <Sidebar collapsed={collapsed} onToggle={toggle} />
+      <MobileNav open={menuOpen} onOpenChange={setMenuOpen} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <AppHeader />
-        <main id="main" className="flex-1 px-6 py-6 lg:px-8">
+        <AppHeader onOpenMenu={() => setMenuOpen(true)} />
+        <AppBanners />
+        <main id="main" className="flex-1 px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
           {children}
         </main>
       </div>

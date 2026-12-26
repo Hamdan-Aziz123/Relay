@@ -19,8 +19,8 @@ _Last updated: 2026-12-26_
 | 7 | Calendar & meetings | **Completed · Tested** | `make test` green on your Mac (178 backend, 72 frontend); browser checks done. See phases/PHASE_7.md |
 | 8 | Workflow engine & builder | **Completed · Tested** | `make test` green on your Mac; failure → retry → one email demo done. See phases/PHASE_8.md, WORKFLOW_ENGINE.md |
 | 9 | AI Agent, dashboard, settings, notifications | **Completed · Tested** | Browser checks done on your Mac; the 2 failing tests were fixed (digest now names the lead; test used POST instead of PATCH). See phases/PHASE_9.md |
-| 10 | Remaining features (CSV import, ⌘K, …) | **Completed · Partly tested** | Migration + RLS verified on PostgreSQL 16; unit tests pass; DB tests + browser checks on your Mac. See phases/PHASE_10.md |
-| 11 | Quality, security, responsive, docs, demo | Pending | |
+| 10 | Remaining features (CSV import, ⌘K, …) | **Completed · Tested** | `make test` and browser checks done on your Mac. See phases/PHASE_10.md |
+| 11 | Quality, security, responsive, docs, demo | **In Progress (part 1 of 2 done)** | Part 1: security review, email verification, migration test, demo seed, phones. Part 2: Playwright + accessibility, performance, Docker review, README. See phases/PHASE_11.md |
 | 12 | Optional hosted demo | Pending | |
 
 ## Phase 0 checklist

@@ -43,6 +43,8 @@ export interface Me {
     timezone: string;
     email_signature: string | null;
     avatar_url?: string | null;
+    /** False until the link in the sign-up email is opened (Phase 11). */
+    email_verified?: boolean;
   };
   organization: Organization | null;
   role: RoleRef | null;
@@ -93,6 +95,10 @@ export const changePassword = (body: { current_password: string; new_password: s
 export const forgotPassword = (email: string) =>
   apiRequest<{ message: string }>("/auth/password/forgot", { method: "POST", json: { email } });
 
+export const verifyEmail = (token: string) =>
+  apiRequest<null>("/auth/verify-email", { method: "POST", json: { token } });
+export const resendVerification = () =>
+  apiRequest<{ message: string }>("/auth/verify-email/resend", { method: "POST" });
 export const resetPassword = (body: { token: string; new_password: string }) =>
   apiRequest<null>("/auth/password/reset", { method: "POST", json: body });
 

@@ -35,7 +35,13 @@ from app.core.security import (
     verify_password,
 )
 from app.core.tenancy import use_organization
-from app.models import OrganizationMembership, PasswordResetToken, User, UserSession
+from app.models import (
+    EmailVerificationToken,
+    OrganizationMembership,
+    PasswordResetToken,
+    User,
+    UserSession,
+)
 from app.services import audit_service, email_service, organization_service
 
 logger = logging.getLogger(__name__)
@@ -181,7 +187,9 @@ def signup(
     session, token = create_session(
         db, user, remember=False, organization_id=organization.id, client=client, settings=settings
     )
+    verify_token = _new_verification(db, user, settings)
     db.commit()
+    _send_verification(user, verify_token, settings)
     return session, token
 
 
@@ -352,6 +360,82 @@ def request_password_reset(
         ),
         settings,
     )
+
+
+# ---------------------------------------------------------------- email verification (Phase 11)
+
+
+def _new_verification(db: Session, user: User, settings: Settings) -> str:
+    token = new_token()
+    db.add(
+        EmailVerificationToken(
+            user_id=user.id,
+            email=user.email,
+            token_hash=hash_token(token),
+            expires_at=utcnow() + timedelta(hours=settings.email_verification_valid_hours),
+        )
+    )
+    return token
+
+
+def _send_verification(user: User, token: str, settings: Settings) -> None:
+    email_service.send_email(
+        email_service.verification_email(
+            to=user.email,
+            name=user.full_name,
+            verify_url=f"{settings.app_base_url}/verify-email?token={token}",
+            valid_hours=settings.email_verification_valid_hours,
+        ),
+        settings,
+    )
+
+
+def resend_verification(db: Session, user: User, settings: Settings, limiter: RateLimiter) -> None:
+    """Send a new link (at most 3 an hour, so nobody can flood a mailbox)."""
+    if user.email_verified_at is not None:
+        return
+    if limiter.increment(f"verify-email:{user.id}", 3600).count > 3:
+        raise AppError(
+            "TOO_MANY_ATTEMPTS", "We already sent a few links. Check your inbox or try later.", 429
+        )
+    token = _new_verification(db, user, settings)
+    db.commit()
+    _send_verification(user, token, settings)
+
+
+def verify_email(db: Session, token: str) -> User:
+    """Mark the email as confirmed. The link works once, before it expires,
+    and only for the address it was sent to."""
+    record = db.scalar(
+        select(EmailVerificationToken)
+        .where(EmailVerificationToken.token_hash == hash_token(token))
+        .with_for_update()
+    )
+    now = utcnow()
+    user = db.get(User, record.user_id) if record is not None else None
+    if (
+        record is None
+        or user is None
+        or record.used_at is not None
+        or record.expires_at <= now
+        or record.email != user.email
+    ):
+        raise AppError(
+            "VERIFY_LINK_INVALID",
+            "This link has expired or was already used. Sign in and ask for a new one.",
+            400,
+        )
+    record.used_at = now
+    if user.email_verified_at is None:
+        user.email_verified_at = now
+    db.flush()  # save "used" first, or the cleanup below would delete this link too
+    db.execute(
+        delete(EmailVerificationToken).where(
+            EmailVerificationToken.user_id == user.id, EmailVerificationToken.used_at.is_(None)
+        )
+    )
+    db.commit()
+    return user
 
 
 def reset_password(db: Session, *, token: str, new_password: str) -> None:

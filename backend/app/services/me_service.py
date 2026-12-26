@@ -23,6 +23,7 @@ def build_me(
             timezone=user.timezone,
             email_signature=user.email_signature,
             avatar_url=user.avatar_path,
+            email_verified=user.email_verified_at is not None,
         ),
         organization=(
             OrganizationOut.model_validate(membership.organization, from_attributes=True)

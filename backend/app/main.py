@@ -32,12 +32,22 @@ from fastapi.responses import JSONResponse
 from app.api.router import api_router
 from app.core.config import get_settings
 from app.core.errors import error_body, handle_unexpected_error, register_error_handlers
-from app.core.logging import configure_logging, request_id_var
+from app.core.logging import configure_logging, redact_path, request_id_var
 from app.core.security import tokens_match
 
 API_PREFIX = "/api/v1"
 UNSAFE_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 CSRF_EXEMPT_PREFIXES = (f"{API_PREFIX}/public/",)
+DOCS_PATHS = (f"{API_PREFIX}/docs", f"{API_PREFIX}/openapi.json")
+# Sent with every API response (Phase 11 security review). The API only returns
+# JSON, so the strictest policy is safe: nothing may load, nothing may frame it.
+SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "Cross-Origin-Resource-Policy": "same-origin",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+}
 logger = logging.getLogger("relay.request")
 
 
@@ -95,10 +105,22 @@ def create_app() -> FastAPI:
                 # request ID) instead of a bare "Internal Server Error" page.
                 response = await handle_unexpected_error(request, exc)
             response.headers["X-Request-ID"] = request_id
+            for name, value in SECURITY_HEADERS.items():
+                response.headers.setdefault(name, value)
+            if not request.url.path.startswith(DOCS_PATHS):  # Swagger UI needs its scripts
+                response.headers.setdefault(
+                    "Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'"
+                )
+                response.headers.setdefault("Cache-Control", "no-store")
+            if settings.app_env == "production":
+                response.headers.setdefault(
+                    "Strict-Transport-Security", "max-age=31536000; includeSubDomains"
+                )
             return response
         finally:
             duration_ms = round((time.perf_counter() - started) * 1000)
-            logger.info("%s %s (%d ms)", request.method, request.url.path, duration_ms)
+            # Never log secrets: tokens in the path are masked, query strings left out.
+            logger.info("%s %s (%d ms)", request.method, redact_path(request.url.path), duration_ms)
             request_id_var.reset(token)
 
     app.add_middleware(

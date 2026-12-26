@@ -1,17 +1,12 @@
-# Two files to put in place yourself
+# A file to put in place yourself
 
-Your Claude desktop app protects files that can run commands (a `Makefile` and
-GitHub workflow files), so Claude can't write them into this folder remotely.
-They are here with a `.txt` ending. Move them into place once — in Terminal:
+Your Claude desktop app protects files that can run commands (like the
+`Makefile`), so Claude can't overwrite it remotely. The new version is here as
+`Makefile.txt`. It adds one shortcut: `make seed` (demo data). Move it into
+place once — in Terminal, inside the relay folder:
 
 ```bash
-cd "/Users/dev/Public/Relay project/relay"
 mv to-install/Makefile.txt Makefile
-mkdir -p .github/workflows
-mv to-install/ci.yml.txt .github/workflows/ci.yml
-rm to-install/README.md && rmdir to-install
 ```
 
-Read them first if you like — both are plain text and commented:
-- `Makefile.txt` — the `make up`, `make test`, … shortcuts.
-- `ci.yml.txt` — the checks GitHub runs on every push.
+Read it first if you like: it's plain text. The only change is the `seed:` block.

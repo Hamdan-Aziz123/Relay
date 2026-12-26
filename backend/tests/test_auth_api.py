@@ -7,7 +7,8 @@ from fastapi.testclient import TestClient
 from sqlalchemy import text
 from sqlalchemy.engine import Engine
 
-from tests.helpers import PASSWORD, last_email_link, login, signup
+from app.services import email_service
+from tests.helpers import PASSWORD, invite_and_join, last_email_link, login, signup
 
 
 def test_signup_creates_owner_organization_and_session(api: TestClient) -> None:
@@ -234,3 +235,41 @@ def test_profile_update(api: TestClient) -> None:
     assert updated.json()["user"]["full_name"] == "Ali R."
     bad = api.patch("/api/v1/auth/me", json={"timezone": "Mars/Olympus"})
     assert bad.status_code == 422
+
+
+# ---------------------------------------------------------------- email verification (Phase 11)
+
+
+def test_signup_email_must_be_confirmed_once(make_client: Callable[[], TestClient]) -> None:
+    owner = make_client()
+    me = signup(owner)
+    assert me["user"]["email_verified"] is False
+    token = last_email_link("/verify-email?token=")
+
+    stranger = make_client()  # the link also works in another browser, signed out
+    assert stranger.post("/api/v1/auth/verify-email", json={"token": token}).status_code == 204
+    assert owner.get("/api/v1/auth/me").json()["user"]["email_verified"] is True
+    again = stranger.post("/api/v1/auth/verify-email", json={"token": token})
+    assert again.status_code == 400  # one use only
+    assert again.json()["error"]["code"] == "VERIFY_LINK_INVALID"
+    bogus = stranger.post("/api/v1/auth/verify-email", json={"token": "x" * 43})
+    assert bogus.status_code == 400
+
+
+def test_resend_verification_is_limited(make_client: Callable[[], TestClient]) -> None:
+    owner = make_client()
+    signup(owner)
+    for _ in range(3):
+        assert owner.post("/api/v1/auth/verify-email/resend").status_code == 202
+    assert owner.post("/api/v1/auth/verify-email/resend").status_code == 429
+    sent = [m for m in email_service.MEMORY_OUTBOX if m.kind == "verification"]
+    assert len(sent) == 4  # sign-up + 3 resends
+    assert make_client().post("/api/v1/auth/verify-email/resend").status_code == 401
+
+
+def test_invited_people_are_already_verified(make_client: Callable[[], TestClient]) -> None:
+    owner = make_client()
+    signup(owner)
+    member = make_client()
+    invite_and_join(owner, member, "hina@skylinerealty.pk", "sales_agent", "Hina")
+    assert member.get("/api/v1/auth/me").json()["user"]["email_verified"] is True

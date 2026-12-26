@@ -134,6 +134,7 @@ def require(permission: str) -> Callable[[MemberContext], MemberContext]:
         return member
 
     check.__name__ = f"require_{permission.replace('.', '_')}"
+    check.required_permission = permission  # type: ignore[attr-defined]  # read by the matrix test
     return check
 
 

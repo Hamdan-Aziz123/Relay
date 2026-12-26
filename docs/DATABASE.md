@@ -173,6 +173,12 @@ two people click "Schedule" at the same moment, only one row gets in.
 | `organization_memberships.ui_prefs` | Personal page settings (hidden dashboard sections) |
 | `ai_agent_configs.auto_summary_after` (0–50, default 0 = off) | Summarize a conversation every N messages |
 
+## Phase 11 changes
+
+| Change | Why |
+|---|---|
+| `email_verification_tokens` (hash only, one use, 48 h) | "Confirm your email" link at sign-up. Existing accounts are marked verified. |
+
 ## Database roles
 
 | Role | Used by | Can |

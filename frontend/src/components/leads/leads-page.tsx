@@ -540,7 +540,17 @@ export function LeadsPage() {
         )
       ) : (
         <Card className="overflow-x-auto p-0">
-          <table className="w-full min-w-[1100px] border-separate border-spacing-0 text-table">
+          {/* Phones: one card per lead (Mobile board). From 768 px: the table. */}
+          <ul className="divide-y divide-border md:hidden" aria-label="Leads">
+            {leads.isPending
+              ? Array.from({ length: 4 }, (_, index) => (
+                  <li key={index} className="p-4">
+                    <Skeleton className="h-14 w-full" />
+                  </li>
+                ))
+              : items.map((lead) => <LeadCard key={lead.id} lead={lead} />)}
+          </ul>
+          <table className="hidden w-full min-w-[1100px] border-separate border-spacing-0 text-table md:table">
             <thead>
               <tr className="text-left text-label font-medium uppercase tracking-[0.04em] text-ink-muted">
                 <th scope="col" className="w-10 border-b border-border bg-canvas px-4 py-2.5">
@@ -713,6 +723,26 @@ function FilterMenu({ label, count, children }: { label: string; count: number; 
       </DropdownMenuTrigger>
       <DropdownMenuContent>{children}</DropdownMenuContent>
     </DropdownMenu>
+  );
+}
+
+function LeadCard({ lead }: { lead: LeadListItem }) {
+  return (
+    <li>
+      <Link href={`/leads/${lead.id}`} className="flex flex-col gap-1.5 p-4 hover:bg-canvas">
+        <span className="flex items-center justify-between gap-2">
+          <span className="truncate text-body font-semibold">{lead.full_name}</span>
+          <LeadScore score={lead.score} status={lead.qualification_status} />
+        </span>
+        <span className="truncate text-table text-ink-secondary">{lead.email ?? lead.phone ?? "—"}</span>
+        <span className="flex flex-wrap items-center gap-2">
+          <StageBadge stage={lead.stage} />
+          {lead.priority ? <PriorityBadge priority={lead.priority} /> : null}
+          <span className="text-label text-ink-muted">{lead.owner?.full_name ?? "Unassigned"}</span>
+        </span>
+        {lead.next_action ? <NextActionBadge action={lead.next_action} /> : null}
+      </Link>
+    </li>
   );
 }
 

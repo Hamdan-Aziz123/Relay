@@ -121,6 +121,26 @@ def password_reset_email(*, to: str, reset_url: str, valid_minutes: int) -> Emai
     )
 
 
+def verification_email(*, to: str, name: str, verify_url: str, valid_hours: int) -> EmailMessage:
+    subject = "Confirm your email for Relay"
+    first = html.escape(name.split()[0]) if name.strip() else "there"
+    text = (
+        f"Hi {name.split()[0] if name.strip() else 'there'},\n\n"
+        f"Please confirm this is your email address: {verify_url}\n\n"
+        f"The link works once and expires in {valid_hours} hours. "
+        "If you didn't create a Relay account, you can ignore this email."
+    )
+    body = (
+        f"<p>Hi {first},</p><p>Please confirm this is your email address.</p>"
+        f"{_button(verify_url, 'Confirm my email')}"
+        f'<p style="color:#475569">The link works once and expires in {valid_hours} hours. '
+        "If you didn't create a Relay account, you can ignore this email.</p>"
+    )
+    return EmailMessage(
+        to=to, subject=subject, text=text, html=_layout(subject, body), kind="verification"
+    )
+
+
 _MEETING_SUBJECTS = {
     "confirmation": "Confirmed: {title}",
     "rescheduled": "New time: {title}",

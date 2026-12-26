@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, Plus, Search } from "lucide-react";
+import { ChevronRight, Menu, Plus, Search } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -32,7 +32,7 @@ function isTyping(target: EventTarget | null): boolean {
  * menu with one-key shortcuts: L lead, M meeting, W automation, N opens the
  * menu. The bell (Phase 9) shows notifications.
  */
-export function AppHeader() {
+export function AppHeader({ onOpenMenu }: { onOpenMenu?: () => void }) {
   const pathname = usePathname();
   const { me } = useCurrentUser();
   const router = useRouter();
@@ -73,7 +73,12 @@ export function AppHeader() {
   if (settingsPage) crumbs.push({ label: settingsPage.label });
 
   return (
-    <header className="flex h-16 shrink-0 items-center gap-4 border-b border-border bg-surface px-6">
+    <header className="flex h-16 shrink-0 items-center gap-3 border-b border-border bg-surface px-4 sm:gap-4 sm:px-6">
+      {onOpenMenu ? (
+        <Button variant="ghost" size="icon" className="md:hidden" aria-label="Open menu" onClick={onOpenMenu}>
+          <Menu aria-hidden="true" />
+        </Button>
+      ) : null}
       <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 whitespace-nowrap text-body">
         <span className="truncate text-ink-muted">{me?.organization?.name ?? "Relay"}</span>
         {crumbs.map((crumb, index) => {

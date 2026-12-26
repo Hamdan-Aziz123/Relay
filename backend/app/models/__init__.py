@@ -21,6 +21,7 @@ from app.models.crm import (
     PublicForm,
 )
 from app.models.identity import (
+    EmailVerificationToken,
     Invitation,
     Organization,
     OrganizationMembership,
@@ -50,6 +51,7 @@ __all__ = [
     "CalendarSettings",
     "Conversation",
     "EmailDraft",
+    "EmailVerificationToken",
     "Event",
     "Inquiry",
     "Invitation",

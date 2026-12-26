@@ -173,3 +173,13 @@ Agents see and manage meetings they host or for leads they own; managers see all
 Leads in `GET /leads` and `GET /leads/{id}` now carry `next_action`
 (`{code, label, tone}`), and `GET /dashboard/overview` has `next_actions`.
 `PATCH /ai-agent/config` accepts `auto_summary_after` (0 = off).
+
+## Phase 11
+
+| Endpoint | Permission | Notes |
+|---|---|---|
+| `POST /auth/verify-email` `{token}` | public | Confirms the email from the sign-up link; 400 `VERIFY_LINK_INVALID` if used/expired |
+| `POST /auth/verify-email/resend` | signed in | New link, max 3 an hour (429) |
+
+`GET /auth/me` → `user.email_verified`. Every API response now carries the
+security headers listed in SECURITY.md §7d.

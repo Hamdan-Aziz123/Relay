@@ -147,10 +147,38 @@ Phase 9.
   organization; nobody but the Owner can sign the Owner out; every sign-out is
   in the audit log. Your own session is ended from Sign out / Profile.
 
+## 7d. Phase 11 security review
+
+* **Every endpoint is checked by a generated test** (`tests/test_security_matrix.py`):
+  - every route that asks for a permission is called by every role that lacks it
+    (Owner, Admin, Sales Manager, Sales Agent and a one-permission custom role)
+    and must answer 403;
+  - every route outside a short, reviewed public list must answer 401 when
+    nobody is signed in. A new public route fails the test until it is added
+    to that list on purpose.
+* **Security headers.** API: `nosniff`, `X-Frame-Options: DENY`,
+  `Content-Security-Policy: default-src 'none'`, `Referrer-Policy: no-referrer`,
+  `Cache-Control: no-store`, HSTS in production. Pages (Next.js): `nosniff`,
+  referrer policy, permissions policy, no framing except the public inquiry
+  form (`/f/...`), and a Content-Security-Policy in the production build.
+* **Logs.** The request log masks secrets in URLs (invitation tokens) and never
+  includes query strings or bodies; tested.
+* **Email verification at sign-up.** A one-time link (48 hours, only its hash is
+  stored, only valid for the address it was sent to). Resending is limited to 3
+  an hour. Invited people are verified by their invitation link. Accounts made
+  before this feature are treated as verified.
+* **Migrations**: a test builds an empty database to the newest version and
+  undoes/redoes every migration one step at a time.
+* **Dependency and code scans**: `make security` runs Bandit, pip-audit and
+  npm audit (needs internet on your Mac to download the vulnerability lists).
+
 ## 8. Known limits (honest list)
 
-* Email addresses aren't verified at sign-up yet (invited users are verified by
-  the link they used). Moved to Phase 11 (security review).
+* An unverified email doesn't block the app; it shows a banner. (Relay never
+  emails customers from an unverified account's address anyway: all mail goes
+  to Mailpit locally.)
+* Error tracebacks in the server log may contain database values when a query
+  fails unexpectedly. Logs stay on your Mac.
 * No two-factor authentication (out of scope for v1).
 * The login lockout is per email + IP. A distributed attack from many IPs is
   slowed by Argon2 but not blocked.

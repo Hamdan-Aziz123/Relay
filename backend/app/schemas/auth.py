@@ -25,6 +25,7 @@ class UserOut(BaseModel):
     timezone: str
     email_signature: str | None
     avatar_url: str | None = None
+    email_verified: bool = True  # False until the sign-up email link is opened (Phase 11)
 
 
 class OrganizationChoice(BaseModel):
@@ -113,6 +114,10 @@ class PasswordChangeRequest(BaseModel):
 
 class ForgotPasswordRequest(BaseModel):
     email: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=254)]
+
+
+class VerifyEmailRequest(BaseModel):
+    token: Annotated[str, StringConstraints(min_length=20, max_length=200)]
 
 
 class ResetPasswordRequest(BaseModel):

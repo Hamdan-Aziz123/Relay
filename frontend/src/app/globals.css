@@ -100,3 +100,12 @@
 @utility tabular {
   font-variant-numeric: tabular-nums;
 }
+
+/* Phase 11: the sidebar opened as a drawer on phones always shows its labels
+   (they are otherwise only shown from 1024 px up). */
+[data-drawer] .lg\:inline {
+  display: inline;
+}
+[data-drawer] .lg\:block {
+  display: block;
+}

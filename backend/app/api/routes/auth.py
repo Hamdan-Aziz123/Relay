@@ -34,6 +34,7 @@ from app.schemas.auth import (
     SessionOut,
     SignupRequest,
     SwitchOrganizationRequest,
+    VerifyEmailRequest,
 )
 from app.services import auth_service, organization_service
 from app.services.me_service import build_me
@@ -185,6 +186,21 @@ def forgot_password(
     return {
         "message": "If an account exists for that email, we've sent a link to reset the password."
     }
+
+
+@router.post("/verify-email", status_code=status.HTTP_204_NO_CONTENT)
+def verify_email(body: VerifyEmailRequest, db: DbSession) -> Response:
+    """Open the link from the sign-up email (works signed in or not)."""
+    auth_service.verify_email(db, body.token)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post("/verify-email/resend", status_code=status.HTTP_202_ACCEPTED)
+def resend_verification(
+    auth: CurrentAuth, db: DbSession, settings: SettingsDep, limiter: LimiterDep
+) -> dict[str, str]:
+    auth_service.resend_verification(db, auth.user, settings, limiter)
+    return {"message": f"We sent a new link to {auth.user.email}."}
 
 
 @router.post("/password/reset", status_code=status.HTTP_204_NO_CONTENT)

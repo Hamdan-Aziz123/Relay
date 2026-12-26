@@ -14,20 +14,35 @@ import { UserCard } from "./user-card";
 
 /**
  * Navy sidebar from the Shell board: 240 px expanded, 72 px collapsed (icons with
- * tooltips). On screens narrower than 1024 px it always shows the 72 px rail.
+ * tooltips). Between 768 and 1024 px it shows the 72 px rail; on phones it is
+ * hidden and opens as a drawer from the header's menu button (`mobile`).
  *
  * Top: organization switcher. Bottom: developer pages, the signed-in user and
  * Log out.
  */
-export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {
+export function Sidebar({
+  collapsed,
+  onToggle,
+  mobile = false,
+}: {
+  collapsed: boolean;
+  onToggle: () => void;
+  mobile?: boolean;
+}) {
   const pathname = usePathname();
-  const showLabels = !collapsed;
+  const showLabels = mobile || !collapsed;
 
   return (
     <aside
+      data-drawer={mobile ? "" : undefined}
       className={cn(
-        "sticky top-0 flex h-screen shrink-0 flex-col gap-4 bg-navy px-3 py-4 text-white transition-[width] duration-200",
-        collapsed ? "w-[72px]" : "w-[72px] lg:w-60",
+        "flex shrink-0 flex-col gap-4 bg-navy px-3 py-4 text-white",
+        mobile
+          ? "h-full w-72 overflow-y-auto"
+          : cn(
+              "sticky top-0 hidden h-screen transition-[width] duration-200 md:flex",
+              collapsed ? "w-[72px]" : "w-[72px] lg:w-60",
+            ),
       )}
     >
       <div className={cn("flex items-center gap-2.5 px-1", collapsed && "lg:flex-col")}>

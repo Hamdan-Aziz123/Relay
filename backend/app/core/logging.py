@@ -11,11 +11,20 @@ customer messages.
 
 import json
 import logging
+import re
 import sys
 from contextvars import ContextVar
 from datetime import UTC, datetime
 
 request_id_var: ContextVar[str | None] = ContextVar("request_id", default=None)
+
+# URL parts that are secrets (invitation links carry their token in the path).
+_SECRET_PATHS = re.compile(r"(/invitations/)[^/]+")
+
+
+def redact_path(path: str) -> str:
+    """'/api/v1/invitations/abc123/accept' → '/api/v1/invitations/***/accept'."""
+    return _SECRET_PATHS.sub(r"\1***", path)
 
 
 class JsonFormatter(logging.Formatter):
