@@ -29,6 +29,7 @@ from app.models.identity import (
     User,
     UserSession,
 )
+from app.models.imports import LeadImport
 from app.models.inbox import Approval, Conversation, EmailDraft, Message, OutboundEmail
 from app.models.media import Media
 from app.models.workflows import (
@@ -53,6 +54,7 @@ __all__ = [
     "Inquiry",
     "Invitation",
     "Lead",
+    "LeadImport",
     "LeadQualification",
     "Media",
     "Meeting",

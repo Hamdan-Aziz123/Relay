@@ -12,6 +12,7 @@
 - `workflows.run_schedules`: starts scheduled workflows (every minute).
 - `notifications.send_digests`: daily summary emails after 09:00 (checked every 15 min).
 - `organizations.delete`: deletes an organization the Owner asked to delete (Phase 9).
+- `leads.import`: imports the rows of an uploaded CSV file (Phase 10).
 - `ai.sweep_stale`: re-queues AI tasks / emails whose worker disappeared (every 5 min).
 """
 
@@ -29,6 +30,7 @@ from app.integrations.email.smtp import send_via_smtp
 from app.services import (
     ai_task_service,
     calendar_service,
+    lead_import_service,
     notification_service,
     organization_admin_service,
 )
@@ -112,7 +114,8 @@ def send_meeting_reminders() -> int:
 @celery_app.task(name="ai.sweep_stale")
 def sweep_stale_ai_tasks() -> int:
     with SessionLocal() as db:
-        return ai_task_service.sweep_stale_tasks(db)
+        count = ai_task_service.sweep_stale_tasks(db)
+        return count + lead_import_service.resume_stuck(db)
 
 
 @celery_app.task(name="workflows.execute_step")
@@ -141,3 +144,8 @@ def send_notification_digests() -> int:
 @celery_app.task(name="organizations.delete")
 def delete_organization_task(organization_id: str) -> bool:
     return organization_admin_service.delete_organization(organization_id)
+
+
+@celery_app.task(name="leads.import")
+def run_lead_import_task(import_id: str) -> str:
+    return lead_import_service.run_import(import_id)

@@ -81,6 +81,8 @@ class InquiryInput:
     owner_membership_id: uuid.UUID | None = None
     stage_id: uuid.UUID | None = None
     requirements: str | None = None
+    # Added to the lead.created / inquiry.received events (CSV import: Phase 10).
+    event_extra: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
@@ -256,7 +258,12 @@ def capture(db: Session, organization: Organization, data: InquiryInput) -> Capt
             db,
             organization.id,
             "lead.created",
-            {"lead_id": str(lead.id), "inquiry_id": str(inquiry.id), "source": data.source},
+            {
+                "lead_id": str(lead.id),
+                "inquiry_id": str(inquiry.id),
+                "source": data.source,
+                **data.event_extra,
+            },
         )
     else:
         changes = _fill_empty_fields(lead, data, phone_n)
@@ -331,7 +338,12 @@ def capture(db: Session, organization: Organization, data: InquiryInput) -> Capt
         db,
         organization.id,
         "inquiry.received",
-        {"lead_id": str(lead.id), "inquiry_id": str(inquiry.id), "matched_by": matched_by},
+        {
+            "lead_id": str(lead.id),
+            "inquiry_id": str(inquiry.id),
+            "matched_by": matched_by,
+            **data.event_extra,
+        },
     )
     db.flush()
     return CaptureResult(

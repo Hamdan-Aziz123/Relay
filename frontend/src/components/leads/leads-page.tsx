@@ -14,6 +14,7 @@ import {
   Plus,
   Search,
   SearchX,
+  Upload,
   Users,
   X,
 } from "lucide-react";
@@ -22,7 +23,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import { LeadScore, PriorityBadge, StageBadge } from "@/components/leads/lead-badges";
+import { LeadScore, NextActionBadge, PriorityBadge, StageBadge } from "@/components/leads/lead-badges";
 import { LeadFormDrawer } from "@/components/leads/lead-form-drawer";
 import { LostReasonDialog } from "@/components/pipeline/lost-reason-dialog";
 import { PageHeader } from "@/components/layout/page-header";
@@ -85,6 +86,7 @@ const COLUMNS = [
   { key: "priority", label: "Priority" },
   { key: "owner", label: "Assigned To" },
   { key: "activity", label: "Last Activity" },
+  { key: "next", label: "Next Step" },
   { key: "created", label: "Created" },
 ] as const;
 type ColumnKey = (typeof COLUMNS)[number]["key"];
@@ -137,6 +139,11 @@ export function LeadsPage() {
 
   // "New → New Lead" in the header opens the drawer through ?new=1.
   useEffect(() => {
+    const source = params.get("source");
+    if (source && source in SOURCE_LABELS) {
+      setSourceFilter([source as LeadSource]); // e.g. "View imported leads" after an import
+      router.replace("/leads");
+    }
     if (params.get("new") === "1") {
       setAdding(true);
       router.replace("/leads");
@@ -261,6 +268,13 @@ export function LeadsPage() {
                 <Download aria-hidden="true" /> Export
               </a>
             </Button>
+            {can("leads.import") ? (
+              <Button variant="secondary" asChild>
+                <Link href="/leads/import">
+                  <Upload aria-hidden="true" /> Import
+                </Link>
+              </Button>
+            ) : null}
             {can("leads.create") ? (
               <Button onClick={() => setAdding(true)}>
                 <Plus aria-hidden="true" /> Add Lead
@@ -554,6 +568,7 @@ export function LeadsPage() {
                 {show("activity") ? (
                   <SortHeader label="Last Activity" field="last_activity_at" sort={sort} order={order} onSort={sortBy} />
                 ) : null}
+                {show("next") ? <Th>Next Step</Th> : null}
                 {show("created") ? <SortHeader label="Created" field="created_at" sort={sort} order={order} onSort={sortBy} /> : null}
                 <Th>
                   <span className="sr-only">Actions</span>
@@ -766,6 +781,11 @@ function LeadRow({
           <span className="block max-w-[220px] truncate">
             {lead.last_activity_summary ?? "—"} · {formatRelative(lead.last_activity_at).toLowerCase()}
           </span>
+        </td>
+      ) : null}
+      {show("next") ? (
+        <td className={`${cell} max-w-[220px]`}>
+          <NextActionBadge action={lead.next_action} />
         </td>
       ) : null}
       {show("created") ? <td className={`${cell} whitespace-nowrap text-ink-secondary`}>{formatDate(lead.created_at)}</td> : null}

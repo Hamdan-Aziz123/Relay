@@ -103,6 +103,7 @@ class AIAgentConfigOut(BaseModel):
     require_email_approval: bool
     agents_can_self_approve: bool
     analyze_sentiment: bool
+    auto_summary_after: int
     version: int
     updated_at: datetime
 
@@ -159,6 +160,7 @@ class AIAgentConfigUpdate(BaseModel):
     require_email_approval: bool | None = None
     agents_can_self_approve: bool | None = None
     analyze_sentiment: bool | None = None
+    auto_summary_after: int | None = Field(default=None, ge=0, le=50)
 
     @field_validator("scoring_weights")
     @classmethod

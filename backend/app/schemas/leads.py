@@ -54,6 +54,14 @@ class MemberRef(BaseModel):
     full_name: str
 
 
+class NextAction(BaseModel):
+    """A suggestion only (Phase 10). `tone`: urgent | warning | info | ai."""
+
+    code: str
+    label: str
+    tone: Literal["urgent", "warning", "info", "ai"]
+
+
 class LeadListItem(BaseModel):
     id: uuid.UUID
     full_name: str
@@ -70,6 +78,7 @@ class LeadListItem(BaseModel):
     last_activity_summary: str | None
     created_at: datetime
     archived_at: datetime | None
+    next_action: NextAction | None = None
 
 
 class LeadListResponse(BaseModel):

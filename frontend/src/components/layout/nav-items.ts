@@ -38,16 +38,16 @@ export const DEV_NAV: NavItem[] = [
   { label: "Design system", href: "/dev/design-system", icon: Palette, phase: 1 },
 ];
 
-/** Settings sub-pages (Settings boards). Overview, Notifications
- * and Security arrive in later phases and are not listed until they work. */
-export const SETTINGS_NAV: { label: string; href: string; permission?: string }[] = [
+/** Settings sub-pages (Settings boards). `permission`: one permission, or a
+ * list where any one is enough. */
+export const SETTINGS_NAV: { label: string; href: string; permission?: string | string[] }[] = [
   { label: "Overview", href: "/settings" },
   { label: "Organization", href: "/settings/organization" },
   { label: "Team", href: "/settings/team", permission: "team.manage" },
   { label: "Pipelines", href: "/settings/pipelines", permission: "org.settings" },
   { label: "Roles & Permissions", href: "/settings/roles" },
   { label: "Integrations", href: "/settings/integrations", permission: "integrations.manage" },
-  { label: "Security", href: "/settings/security", permission: "audit.view" },
+  { label: "Security", href: "/settings/security", permission: ["audit.view", "team.manage"] },
   { label: "Profile", href: "/settings/profile" },
 ];
 
@@ -61,4 +61,10 @@ export function findNavItem(pathname: string): NavItem | undefined {
   return [...MAIN_NAV, ...DEV_NAV].find(
     (item) => pathname === item.href || pathname.startsWith(`${item.href}/`),
   );
+}
+
+/** May the person see this item? (any one of the listed permissions is enough) */
+export function allowedBy(permission: string | string[] | undefined, can: (p: string) => boolean): boolean {
+  if (!permission) return true;
+  return (Array.isArray(permission) ? permission : [permission]).some(can);
 }

@@ -5,16 +5,17 @@ import Link from "next/link";
 
 import { SettingsPage } from "@/components/settings/settings-page";
 import { HealthPanel } from "@/components/system/health-panel";
+import { allowedBy } from "@/components/layout/nav-items";
 import { Card } from "@/components/ui/surfaces";
 import { useCurrentUser } from "@/hooks/use-current-user";
 
-const SECTIONS = [
+const SECTIONS: { href: string; title: string; text: string; icon: typeof Building2; permission?: string | string[] }[] = [
   { href: "/settings/organization", title: "Organization", text: "Name, logo, time zone, money format, danger zone", icon: Building2 },
   { href: "/settings/team", title: "Team", text: "Invite people, change roles, seats", icon: Users, permission: "team.manage" },
   { href: "/settings/pipelines", title: "Pipelines", text: "Stages of your sales process", icon: Workflow, permission: "org.settings" },
   { href: "/settings/roles", title: "Roles & Permissions", text: "System roles and your custom roles", icon: KeyRound },
   { href: "/settings/integrations", title: "Integrations", text: "Email, local AI, calendar", icon: Plug, permission: "integrations.manage" },
-  { href: "/settings/security", title: "Security", text: "Audit log of important changes", icon: Shield, permission: "audit.view" },
+  { href: "/settings/security", title: "Security", text: "Audit log and who is signed in", icon: Shield, permission: ["audit.view", "team.manage"] },
   { href: "/settings/profile", title: "Profile", text: "Your photo, password, devices, notifications", icon: User },
 ];
 
@@ -29,7 +30,7 @@ export default function SettingsOverview() {
             Sections
           </h2>
           <div className="grid gap-3 sm:grid-cols-2">
-            {SECTIONS.filter((s) => !s.permission || can(s.permission)).map((s) => (
+            {SECTIONS.filter((s) => allowedBy(s.permission, can)).map((s) => (
               <Link key={s.href} href={s.href} className="block rounded-card hover:ring-2 hover:ring-primary/20">
                 <Card className="flex h-full gap-3">
                   <s.icon className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />

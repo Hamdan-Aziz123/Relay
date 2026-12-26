@@ -1,9 +1,9 @@
 "use client";
 
-import { ChevronRight, Plus, UserPlus } from "lucide-react";
+import { ChevronRight, Plus, Search } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -15,35 +15,56 @@ import {
 import { Kbd } from "@/components/ui/surfaces";
 import { useCurrentUser } from "@/hooks/use-current-user";
 
+import { CommandPalette, useQuickActions } from "./command-palette";
 import { findNavItem, findSettingsItem } from "./nav-items";
 import { NotificationsBell } from "./notifications-bell";
+
+/** True while the person is typing somewhere (shortcuts must not fire then). */
+function isTyping(target: EventTarget | null): boolean {
+  const element = target as HTMLElement | null;
+  return Boolean(element?.closest("input, textarea, select, [contenteditable='true'], [role='dialog'], [role='menu']"));
+}
 
 /**
  * 64 px white header with breadcrumb (Shell board): Organization › Section › Page.
  *
- * "New" quick-create menu: New Lead (Phase 3). The bell (Phase 9) shows
- * notifications. Search (⌘K) joins later (no buttons that do nothing).
+ * Search (⌘K / Ctrl+K) opens the command menu (Phase 10). "New" quick-create
+ * menu with one-key shortcuts: L lead, M meeting, W automation, N opens the
+ * menu. The bell (Phase 9) shows notifications.
  */
 export function AppHeader() {
   const pathname = usePathname();
-  const { me, can } = useCurrentUser();
+  const { me } = useCurrentUser();
   const router = useRouter();
-  const canCreateLead = can("leads.create");
+  const actions = useQuickActions();
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [newOpen, setNewOpen] = useState(false);
+  const hasOrganization = Boolean(me?.organization);
 
-  // Keyboard shortcut from the Shell board: press L for "New Lead"
-  // (ignored while typing in a field or when a dialog is open).
   useEffect(() => {
-    if (!canCreateLead) return;
+    if (!hasOrganization) return;
     function onKey(event: KeyboardEvent) {
-      if (event.key.toLowerCase() !== "l" || event.metaKey || event.ctrlKey || event.altKey) return;
-      const target = event.target as HTMLElement | null;
-      if (target?.closest("input, textarea, select, [contenteditable='true'], [role='dialog']")) return;
-      event.preventDefault();
-      router.push("/leads?new=1");
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setPaletteOpen((open) => !open);
+        return;
+      }
+      if (event.metaKey || event.ctrlKey || event.altKey || isTyping(event.target)) return;
+      const key = event.key.toUpperCase();
+      if (key === "N" && actions.length) {
+        event.preventDefault();
+        setNewOpen(true);
+        return;
+      }
+      const action = actions.find((a) => a.shortcut === key);
+      if (action) {
+        event.preventDefault();
+        router.push(action.href);
+      }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [canCreateLead, router]);
+  }, [hasOrganization, actions, router]);
   const current = findNavItem(pathname);
   const settingsPage = findSettingsItem(pathname);
 
@@ -74,27 +95,52 @@ export function AppHeader() {
         })}
       </nav>
       <div className="ml-auto flex items-center gap-2">
-        {me?.organization ? <NotificationsBell /> : null}
-      {canCreateLead ? (
-        <div>
-          <DropdownMenu>
+        {hasOrganization ? (
+          <button
+            type="button"
+            onClick={() => setPaletteOpen(true)}
+            className="hidden h-9 cursor-pointer items-center gap-2 rounded-control border border-border bg-canvas px-3 text-table text-ink-muted hover:bg-subtle md:flex"
+          >
+            <Search className="size-4" aria-hidden="true" />
+            <span className="w-32 text-left">Search…</span>
+            <Kbd>⌘K</Kbd>
+          </button>
+        ) : null}
+        {hasOrganization ? (
+          <Button
+            variant="ghost"
+            size="icon"
+            className="md:hidden"
+            aria-label="Search"
+            onClick={() => setPaletteOpen(true)}
+          >
+            <Search aria-hidden="true" />
+          </Button>
+        ) : null}
+        {hasOrganization ? <NotificationsBell /> : null}
+        {actions.length ? (
+          <DropdownMenu open={newOpen} onOpenChange={setNewOpen}>
             <DropdownMenuTrigger asChild>
               <Button size="sm">
                 <Plus aria-hidden="true" /> New
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem onSelect={() => router.push("/leads?new=1")}>
-                <UserPlus aria-hidden="true" /> New Lead
-                <span className="ml-auto">
-                  <Kbd>L</Kbd>
-                </span>
-              </DropdownMenuItem>
+              {actions.map((action) => (
+                <DropdownMenuItem key={action.id} onSelect={() => router.push(action.href)}>
+                  <action.icon aria-hidden="true" /> {action.label}
+                  {action.shortcut ? (
+                    <span className="ml-auto pl-4">
+                      <Kbd>{action.shortcut}</Kbd>
+                    </span>
+                  ) : null}
+                </DropdownMenuItem>
+              ))}
             </DropdownMenuContent>
           </DropdownMenu>
-        </div>
-      ) : null}
+        ) : null}
       </div>
+      {hasOrganization ? <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} /> : null}
     </header>
   );
 }

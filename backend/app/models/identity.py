@@ -107,6 +107,7 @@ class OrganizationMembership(Base):
     # Phase 9: {"muted": ["assignments", ...], "email_digest": true}
     notification_prefs: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, default=dict)
     last_digest_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    ui_prefs: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, default=dict)
     created_at: Mapped[datetime] = created_at_column()
     updated_at: Mapped[datetime] = updated_at_column()
 

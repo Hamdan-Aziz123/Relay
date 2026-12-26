@@ -165,6 +165,14 @@ two people click "Schedule" at the same moment, only one row gets in.
 | `organizations.deletion_requested_at` | Locks an organization while it is being deleted |
 | `ix_notifications_unread` | Fast unread badge |
 
+## Phase 10 changes
+
+| Change | Why |
+|---|---|
+| `lead_imports` table (RLS, file ≤ 2 MB, cleared when done) | CSV import: mapping, options, progress and skipped-row report |
+| `organization_memberships.ui_prefs` | Personal page settings (hidden dashboard sections) |
+| `ai_agent_configs.auto_summary_after` (0–50, default 0 = off) | Summarize a conversation every N messages |
+
 ## Database roles
 
 | Role | Used by | Can |

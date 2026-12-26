@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { PageHeader } from "@/components/layout/page-header";
-import { SETTINGS_NAV } from "@/components/layout/nav-items";
+import { allowedBy, SETTINGS_NAV } from "@/components/layout/nav-items";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { cn } from "@/lib/utils";
 
@@ -22,7 +22,7 @@ export function SettingsPage({
 }) {
   const pathname = usePathname();
   const { can } = useCurrentUser();
-  const items = SETTINGS_NAV.filter((item) => !item.permission || can(item.permission));
+  const items = SETTINGS_NAV.filter((item) => allowedBy(item.permission, can));
 
   return (
     <>

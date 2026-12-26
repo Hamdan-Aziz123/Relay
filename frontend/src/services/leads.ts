@@ -65,6 +65,14 @@ export interface LeadListItem {
   last_activity_summary: string | null;
   created_at: string;
   archived_at: string | null;
+  /** A suggestion only (Phase 10): rules first, the AI's idea last. */
+  next_action: NextAction | null;
+}
+
+export interface NextAction {
+  code: string;
+  label: string;
+  tone: "urgent" | "warning" | "info" | "ai";
 }
 
 export interface LeadDetail extends LeadListItem {

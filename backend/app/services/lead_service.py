@@ -49,11 +49,12 @@ from app.schemas.leads import (
     LeadRef,
     LeadUpdate,
     MemberRef,
+    NextAction,
     NoteOut,
     PipelineOut,
     StageOut,
 )
-from app.services import activity_service, audit_service, event_service
+from app.services import activity_service, audit_service, event_service, next_action_service
 from app.services.deduplication_service import InquiryInput, MatchedBy, capture, find_matches
 from app.services.normalization import normalize_email, normalize_phone, parse_budget
 
@@ -155,7 +156,7 @@ def _member_ref(membership: OrganizationMembership | None) -> MemberRef | None:
     return MemberRef(membership_id=membership.id, full_name=membership.user.full_name)
 
 
-def to_list_item(lead: Lead) -> LeadListItem:
+def to_list_item(lead: Lead, next_action: NextAction | None = None) -> LeadListItem:
     return LeadListItem(
         id=lead.id,
         full_name=lead.full_name,
@@ -172,6 +173,7 @@ def to_list_item(lead: Lead) -> LeadListItem:
         last_activity_summary=lead.last_activity_summary,
         created_at=lead.created_at,
         archived_at=lead.archived_at,
+        next_action=next_action,
     )
 
 
@@ -194,7 +196,7 @@ def to_detail(db: Session, member: MemberContext, lead: Lead) -> LeadDetail:
         if other is not None:
             duplicate = LeadRef(id=other.id, full_name=other.full_name)
     return LeadDetail(
-        **to_list_item(lead).model_dump(),
+        **to_list_item(lead, next_action_service.for_leads(db, [lead]).get(lead.id)).model_dump(),
         first_name=lead.first_name,
         last_name=lead.last_name,
         location=lead.location,

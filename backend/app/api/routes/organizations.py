@@ -1,5 +1,6 @@
 """The active organization: settings, logo, danger zone, audit log."""
 
+import uuid
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, Request, Response, status
@@ -13,6 +14,7 @@ from app.schemas.organization import (
     OrganizationOut,
     OrganizationUpdate,
 )
+from app.schemas.workspace import OrgSessionOut
 from app.services import media_service, organization_admin_service, organization_service
 
 router = APIRouter(prefix="/organizations", tags=["organizations"])
@@ -86,3 +88,23 @@ def audit_logs(
         db, member, action=action, page=page
     )
     return AuditPage.model_validate({"items": items, "total": total, "actions": actions})
+
+
+TeamAdmin = Annotated[MemberContext, Depends(require("team.manage"))]
+
+
+@router.get(
+    "/current/sessions",
+    response_model=list[OrgSessionOut],
+    summary="Browsers signed in to this organization (team.manage)",
+)
+def org_sessions(member: TeamAdmin, db: DbSession) -> list[OrgSessionOut]:
+    return organization_admin_service.org_sessions(db, member)
+
+
+@router.delete("/current/sessions/{session_id}", status_code=status.HTTP_204_NO_CONTENT)
+def revoke_org_session(
+    session_id: uuid.UUID, member: TeamAdmin, db: DbSession, client: ClientDep
+) -> Response:
+    organization_admin_service.revoke_org_session(db, member, session_id, client.ip_address)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

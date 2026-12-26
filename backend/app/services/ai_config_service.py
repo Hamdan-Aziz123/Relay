@@ -84,6 +84,7 @@ def to_out(config: AIAgentConfig) -> AIAgentConfigOut:
         require_email_approval=config.require_email_approval,
         agents_can_self_approve=config.agents_can_self_approve,
         analyze_sentiment=config.analyze_sentiment,
+        auto_summary_after=config.auto_summary_after,
         version=config.version,
         updated_at=config.updated_at,
     )

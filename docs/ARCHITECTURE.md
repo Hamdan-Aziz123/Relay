@@ -218,3 +218,23 @@ are small (≤ 40 steps). React Flow can replace it later if zoom/minimap are ne
 - **Images** (logo, profile photo) are stored in PostgreSQL (`media`), so no
   Docker volume or file service is needed. Decision: fine for small images
   (≤ 512 KB); a file store can replace it later behind `media_service`.
+
+## 13. Import, next steps and search (Phase 10)
+
+- **CSV import** = upload → map columns → preview → import job → report. The
+  preview runs every row through the same checks as the import, with two batch
+  queries for existing leads, so the numbers you see are the numbers you get.
+  The job (`leads.import`, Celery) saves each row through
+  `deduplication_service.capture` inside a savepoint and commits progress every
+  25 rows; the stale-task sweep restarts an import whose worker died, from the
+  last saved row. Imports add `bulk_import` to the outbox events; the AI
+  dispatcher and the workflow engine skip those events unless the importer
+  opted in.
+- **Next steps** are plain rules in `next_action_service.py` (duplicate → AI
+  review → customer waiting → overdue follow-up → no owner → never contacted →
+  follow-up today → quiet 7 days → the AI's own suggestion). Read-only; two
+  batch queries per page of leads.
+- **⌘K** calls `GET /search`, which reuses each page's own visibility filters.
+  Pages and "Create" actions are filtered in the browser by permission.
+- **Shortcuts**: ⌘K/Ctrl+K search, L new lead, M new meeting, W new automation,
+  N opens the New menu (ignored while typing or when a dialog is open).

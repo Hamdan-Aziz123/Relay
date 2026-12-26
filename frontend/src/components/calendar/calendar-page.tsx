@@ -3,7 +3,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { CalendarPlus, ChevronLeft, ChevronRight, Download } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { PageHeader } from "@/components/layout/page-header";
 import { FormAlert } from "@/components/shared/form-alert";
@@ -49,6 +49,14 @@ export function CalendarPage() {
   const [type, setType] = useState("");
   const [scheduling, setScheduling] = useState<{ day: string; time: string } | null | undefined>(undefined);
   const openMeeting = params.get("meeting");
+
+  // "New → New meeting" in the header (or the M shortcut) opens the dialog through ?new=1.
+  useEffect(() => {
+    if (params.get("new") === "1" && can("meetings.manage")) {
+      setScheduling(null);
+      router.replace("/calendar");
+    }
+  }, [params, router, can]);
 
   const range = useMemo(() => {
     if (view === "Month") {

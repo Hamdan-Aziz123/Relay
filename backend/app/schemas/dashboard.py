@@ -4,7 +4,9 @@ import uuid
 from datetime import date, datetime
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+
+from app.schemas.leads import NextAction
 
 Range = Literal["7d", "30d", "90d", "365d"]
 
@@ -74,6 +76,13 @@ class WorkflowBlock(BaseModel):
     recent_failures: list[FailureItem]
 
 
+class NextActionItem(BaseModel):
+    lead_id: uuid.UUID
+    lead_name: str
+    owner_name: str | None
+    action: NextAction
+
+
 class DashboardOverview(BaseModel):
     range: Range
     period_start: datetime
@@ -89,4 +98,5 @@ class DashboardOverview(BaseModel):
     recent_activity: list[ActivityItem]
     ai: AiBlock
     workflows: WorkflowBlock | None
+    next_actions: list[NextActionItem] = Field(default_factory=list)
     generated_at: datetime

@@ -1,5 +1,7 @@
 import { Badge, ScoreBadge, type BadgeTone } from "@/components/ui/badge";
-import { PRIORITY_LABELS, type Priority, type Stage } from "@/services/leads";
+import { Sparkles } from "lucide-react";
+
+import { PRIORITY_LABELS, type NextAction, type Priority, type Stage } from "@/services/leads";
 
 const STAGE_COLOR_TONES: Record<string, BadgeTone> = {
   blue: "blue",
@@ -46,4 +48,28 @@ export function LeadScore({ score, status }: { score: number | null; status: str
   if (status === "needs_review") return <span className="text-table font-medium text-warning-ink">Review</span>;
   if (status === "failed") return <span className="text-table text-danger-ink" title="AI qualification failed">AI failed</span>;
   return <span className="text-ink-disabled">—</span>;
+}
+
+const NEXT_TONES: Record<NextAction["tone"], BadgeTone> = {
+  urgent: "red",
+  warning: "amber",
+  info: "blue",
+  ai: "ai",
+};
+
+/** "What to do next" (Phase 10). AI ideas are labelled as suggestions. */
+export function NextActionBadge({ action }: { action: NextAction | null | undefined }) {
+  if (!action) return <span className="text-ink-disabled">—</span>;
+  if (action.tone === "ai") {
+    return (
+      <Badge tone="ai" icon={<Sparkles aria-hidden="true" />} title={`AI suggests: ${action.label}`} className="max-w-full">
+        <span className="truncate">AI: {action.label}</span>
+      </Badge>
+    );
+  }
+  return (
+    <Badge tone={NEXT_TONES[action.tone]} title={action.label} className="max-w-full">
+      <span className="truncate">{action.label}</span>
+    </Badge>
+  );
 }

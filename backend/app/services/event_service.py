@@ -50,6 +50,8 @@ CATEGORIES: dict[str, str] = {
     "workflow.approval_overdue": "approvals",
     "email.failed": "failures",
     "workflow.run_failed": "failures",
+    "import.failed": "failures",
+    "import.finished": "leads",
     "lead.assigned": "assignments",
     "lead.inquiry_received": "leads",
     "lead.needs_review": "leads",

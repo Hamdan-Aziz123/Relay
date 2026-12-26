@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
 import { AutomationsPage } from "@/components/automations/automations-page";
 
 export const metadata: Metadata = { title: "Automations" };
 
 export default function Page() {
-  return <AutomationsPage />;
+  return (
+    <Suspense>
+      <AutomationsPage />
+    </Suspense>
+  );
 }

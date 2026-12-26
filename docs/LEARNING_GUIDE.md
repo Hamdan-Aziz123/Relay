@@ -314,3 +314,21 @@ uploading a script disguised as an image.
 
 **Cascading delete.** `ON DELETE CASCADE` lets PostgreSQL remove every row that
 belongs to an organization in one transaction: all or nothing.
+
+## Phase 10 concepts
+
+**Import as a pipeline.** Big jobs are safer in steps: read the file, let a
+person check the column matches, preview what will happen, then run it in the
+background. Nothing is saved until the last step.
+
+**Savepoints.** `db.begin_nested()` starts a mini-transaction inside the big one.
+If one row fails, only that row is undone; the other rows stay.
+
+**Resumable jobs.** The worker writes "processed 125 rows" in the same commit as
+those 125 rows. If it crashes, the next run starts at row 126: no row twice.
+
+**Debouncing.** The ⌘K box waits 200 ms after you stop typing before asking the
+server, so typing "ahmed" sends one request, not five.
+
+**Rules before AI.** "Reply to the customer" comes from a simple, testable rule.
+The AI's suggestion is only shown when no rule fits, and it is labelled as AI.

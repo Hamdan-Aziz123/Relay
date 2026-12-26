@@ -154,3 +154,22 @@ Agents see and manage meetings they host or for leads they own; managers see all
 | `POST /organizations/current/delete` `{confirm_name}` | org.delete (Owner) | 202, then background deletion |
 | `GET /organizations/current/audit-logs?action&page` | audit.view | 50 per page |
 | `GET /ai/tasks?type&status&limit` | ai_agent.configure | AI Activity filters |
+
+## Import, search, next steps, sessions (Phase 10)
+
+| Endpoint | Permission | Notes |
+|---|---|---|
+| `GET /lead-imports` | leads.import | Last 10 imports + the fields you can map to |
+| `POST /lead-imports` (raw CSV body, `X-Filename` header) | leads.import | 201; max 2 MB / 5,000 rows; guesses the column mapping |
+| `GET /lead-imports/{id}` | leads.import | Status and progress (poll while `importing`) |
+| `POST /lead-imports/{id}/preview` `{mapping, options}` | leads.import | Checks every row, saves nothing: new / added to existing / repeated in file / skipped |
+| `POST /lead-imports/{id}/start` | leads.import | 202; runs in the worker (Celery), resumes after a crash |
+| `POST /lead-imports/{id}/cancel` | leads.import | Discard, or stop a running import (rows done stay) |
+| `GET /lead-imports/{id}/errors.csv` | leads.import | Skipped rows and why |
+| `GET /search?q=` | signed in | ⌘K: up to 5 leads, conversations, automations you may see |
+| `GET/PUT /me/ui-preferences` | signed in | `{dashboard_hidden: [...]}` |
+| `GET /organizations/current/sessions` · `DELETE …/sessions/{id}` | team.manage | Who is signed in; sign someone out (not the Owner, not yourself) |
+
+Leads in `GET /leads` and `GET /leads/{id}` now carry `next_action`
+(`{code, label, tone}`), and `GET /dashboard/overview` has `next_actions`.
+`PATCH /ai-agent/config` accepts `auto_summary_after` (0 = off).

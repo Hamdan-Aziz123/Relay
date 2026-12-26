@@ -21,7 +21,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
-import { LeadScore, PriorityBadge, StageBadge } from "@/components/leads/lead-badges";
+import { LeadScore, NextActionBadge, PriorityBadge, StageBadge } from "@/components/leads/lead-badges";
 import { LeadFormDrawer } from "@/components/leads/lead-form-drawer";
 import { LostReasonDialog } from "@/components/pipeline/lost-reason-dialog";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
@@ -162,6 +162,12 @@ export function LeadDetailPage({ leadId }: { leadId: string }) {
           <p className="mt-1 text-table text-ink-muted">
             {data.company_name ?? "Individual"} · Source: {SOURCE_LABELS[data.source]} · Created {formatDate(data.created_at)}
           </p>
+          {data.next_action ? (
+            <p className="mt-2 flex items-center gap-2 text-table text-ink-secondary">
+              <span className="font-medium text-ink-label">Next step:</span>
+              <NextActionBadge action={data.next_action} />
+            </p>
+          ) : null}
         </div>
         <div className="flex items-center gap-2">
           {data.email ? (

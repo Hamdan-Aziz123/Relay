@@ -90,6 +90,7 @@ export function AIAgentPage() {
         require_email_approval: d.require_email_approval,
         agents_can_self_approve: d.agents_can_self_approve,
         analyze_sentiment: d.analyze_sentiment,
+        auto_summary_after: d.auto_summary_after,
       }),
     onSuccess: (next) => {
       queryClient.setQueryData(["ai-agent", "config"], next);
@@ -540,6 +541,27 @@ function ApprovalTab({ draft, set }: { draft: Draft; set: Setter }) {
           checked={draft.analyze_sentiment}
           onChange={(v) => set("analyze_sentiment", v)}
         />
+        <div className="flex flex-wrap items-center justify-between gap-3 py-3">
+          <div>
+            <label htmlFor="auto-summary" className="text-table font-medium">
+              Summarize long conversations automatically
+            </label>
+            <p className="text-label text-ink-muted">The AI writes a short summary after this many new messages. Off by default.</p>
+          </div>
+          <NativeSelect
+            id="auto-summary"
+            className="w-44"
+            value={String(draft.auto_summary_after)}
+            onChange={(e) => set("auto_summary_after", Number(e.target.value))}
+          >
+            <option value="0">Off</option>
+            {[3, 5, 8, 10, 15, 20].map((n) => (
+              <option key={n} value={n}>
+                Every {n} messages
+              </option>
+            ))}
+          </NativeSelect>
+        </div>
       </div>
       {!draft.require_email_approval ? (
         <p className="mt-3 rounded-control border border-[#fde68a] bg-warning-bg px-3 py-2 text-table text-warning-ink">

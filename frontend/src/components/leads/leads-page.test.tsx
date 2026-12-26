@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { LeadScore, PriorityBadge, StageBadge } from "./lead-badges";
+import { LeadScore, NextActionBadge, PriorityBadge, StageBadge } from "./lead-badges";
 import { pageList } from "./leads-page";
 
 describe("pageList", () => {
@@ -42,5 +42,16 @@ describe("lead badges", () => {
     expect(screen.getByText("Review")).toBeInTheDocument();
     rerender(<LeadScore score={null} status="failed" />);
     expect(screen.getByText("AI failed")).toBeInTheDocument();
+  });
+});
+
+describe("next step badge", () => {
+  it("labels AI ideas as AI and shows a dash when there is nothing to do", () => {
+    const { rerender } = render(<NextActionBadge action={{ code: "ai", label: "Share the payment plan.", tone: "ai" }} />);
+    expect(screen.getByText("AI: Share the payment plan.")).toBeInTheDocument();
+    rerender(<NextActionBadge action={{ code: "reply", label: "Reply to the customer", tone: "urgent" }} />);
+    expect(screen.getByText("Reply to the customer")).toBeInTheDocument();
+    rerender(<NextActionBadge action={null} />);
+    expect(screen.getByText("—")).toBeInTheDocument();
   });
 });

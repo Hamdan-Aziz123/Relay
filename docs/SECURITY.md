@@ -129,10 +129,28 @@ Phase 9.
 * **Notifications** are per person and per organization; marking read only
   touches your own rows. Muting a category means the row is not created.
 
+## 7c. Phase 10 additions
+
+* **CSV import** (`leads.import`: Owner, Admin, Sales Manager). Files are read as
+  text only, never executed: max 2 MB, 5,000 rows, 50 columns, 1,000 characters
+  per cell; binary files (for example .xlsx) are refused. The file is stored in
+  the tenant's own row (RLS) and deleted when the import ends. Rows go through
+  the normal deduplication, so an import can't create duplicates or overwrite
+  existing data (it only fills empty fields). The "skipped rows" download is
+  protected against spreadsheet formulas.
+* Imported leads **don't trigger AI or automations** unless the importer turns
+  that on, so old contacts never get surprise workflow emails.
+* **⌘K search** uses the same visibility rules as the pages (agents find only
+  their leads and those leads' conversations; automations need a workflow
+  permission). Search terms are escaped for LIKE.
+* **Sessions list for admins** (`team.manage`): only sessions signed in to this
+  organization; nobody but the Owner can sign the Owner out; every sign-out is
+  in the audit log. Your own session is ended from Sign out / Profile.
+
 ## 8. Known limits (honest list)
 
 * Email addresses aren't verified at sign-up yet (invited users are verified by
-  the link they used). Planned with Phase 9 settings.
+  the link they used). Moved to Phase 11 (security review).
 * No two-factor authentication (out of scope for v1).
 * The login lockout is per email + IP. A distributed attack from many IPs is
   slowed by Argon2 but not blocked.

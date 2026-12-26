@@ -4,6 +4,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { ShieldCheck } from "lucide-react";
 import { useState } from "react";
 
+import { OrgSessionsCard } from "@/components/settings/org-sessions";
 import { SettingsPage } from "@/components/settings/settings-page";
 import { EmptyState } from "@/components/shared/empty-state";
 import { FormAlert } from "@/components/shared/form-alert";
@@ -14,7 +15,8 @@ import { useCurrentUser } from "@/hooks/use-current-user";
 import { formatDateTime } from "@/lib/dates";
 import { getAuditLog } from "@/services/organization-admin";
 
-/** Security tab: who changed what (audit.view). Sessions are on the Profile tab. */
+/** Security tab: who is signed in (team.manage, Phase 10) and who changed what (audit.view).
+ * Your own sessions are on the Profile tab. */
 export default function SecurityPage() {
   const { can, me } = useCurrentUser();
   const [action, setAction] = useState("");
@@ -29,9 +31,12 @@ export default function SecurityPage() {
   const pages = Math.max(1, Math.ceil((log.data?.total ?? 0) / 50));
 
   return (
-    <SettingsPage title="Security" description="An audit log of important changes in your organization.">
+    <SettingsPage title="Security" description="Who is signed in, and an audit log of important changes.">
+      {can("team.manage") ? <OrgSessionsCard /> : null}
       {!allowed ? (
-        <EmptyState icon={ShieldCheck} title="No access" description="Only Admins and the Owner see the audit log." />
+        can("team.manage") ? null : (
+          <EmptyState icon={ShieldCheck} title="No access" description="Only Admins and the Owner see this page." />
+        )
       ) : (
         <Card className="p-0">
           <div className="flex flex-wrap items-center gap-3 border-b border-border px-5 py-4">

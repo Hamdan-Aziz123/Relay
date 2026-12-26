@@ -30,7 +30,7 @@ from app.schemas.leads import (
     Source,
     View,
 )
-from app.services import lead_service
+from app.services import lead_service, next_action_service
 
 router = APIRouter(tags=["leads"])
 
@@ -93,8 +93,9 @@ def list_leads(
     leads, total = lead_service.list_leads(
         db, member, filters, sort=sort, order=order, page=page, page_size=page_size
     )
+    actions = next_action_service.for_leads(db, leads)
     return LeadListResponse(
-        items=[lead_service.to_list_item(lead) for lead in leads],
+        items=[lead_service.to_list_item(lead, actions.get(lead.id)) for lead in leads],
         total=total,
         page=page,
         page_size=page_size,

@@ -60,6 +60,8 @@ class AIAgentConfig(Base):
     require_email_approval: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     agents_can_self_approve: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     analyze_sentiment: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    # Phase 10: summarize a conversation every N messages (0 = off).
+    auto_summary_after: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
     created_at: Mapped[datetime] = created_at_column()
     updated_at: Mapped[datetime] = updated_at_column()

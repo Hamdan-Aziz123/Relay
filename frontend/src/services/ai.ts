@@ -104,6 +104,8 @@ export interface AIAgentConfig {
   require_email_approval: boolean;
   agents_can_self_approve: boolean;
   analyze_sentiment: boolean;
+  /** Summarize a conversation every N messages; 0 = off (Phase 10). */
+  auto_summary_after: number;
   version: number;
   updated_at: string;
 }

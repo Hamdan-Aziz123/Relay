@@ -13,13 +13,22 @@ import uuid
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.ai.qualification import should_auto_qualify
 from app.core.database import run_after_commit
 from app.core.tenancy import system_context
-from app.models import AITask, EmailDraft, Event, Lead, Organization, OutboundEmail
+from app.models import (
+    AITask,
+    Conversation,
+    EmailDraft,
+    Event,
+    Lead,
+    Message,
+    Organization,
+    OutboundEmail,
+)
 from app.services import ai_config_service
 from app.workers import queue
 
@@ -161,7 +170,10 @@ def _on_lead_created(db: Session, event: Event) -> None:
     if lead is None or organization is None:
         return
     config = ai_config_service.get_or_create(db, organization)
-    if not config.auto_qualify_new_leads or not should_auto_qualify(db, lead):
+    skipped_by_import = bool(event.payload.get("bulk_import")) and not event.payload.get(
+        "qualify_with_ai"
+    )
+    if skipped_by_import or not config.auto_qualify_new_leads or not should_auto_qualify(db, lead):
         if lead.qualification_status == "pending":
             lead.qualification_status = "not_started"  # don't show "Waiting" forever
         return
@@ -182,15 +194,49 @@ def _on_message_received(db: Session, event: Event) -> None:
     if not message_id or organization is None:
         return
     config = ai_config_service.get_or_create(db, organization)
-    if not config.analyze_sentiment:
+    if config.analyze_sentiment:
+        queue_task(
+            db,
+            organization_id=event.organization_id,
+            task_type="sentiment",
+            entity_type="message",
+            entity_id=uuid.UUID(str(message_id)),
+            trigger="message.received",
+        )
+    conversation_id = event.payload.get("conversation_id")
+    if config.auto_summary_after and conversation_id:
+        _maybe_auto_summary(db, event, uuid.UUID(str(conversation_id)), config.auto_summary_after)
+
+
+def _maybe_auto_summary(db: Session, event: Event, conversation_id: uuid.UUID, every: int) -> None:
+    """Phase 10: summarize once a conversation has `every` new messages since the last summary."""
+    conversation = db.scalar(
+        select(Conversation).where(
+            Conversation.id == conversation_id,
+            Conversation.organization_id == event.organization_id,
+        )
+    )
+    if conversation is None:
+        return
+    query = (
+        select(func.count())
+        .select_from(Message)
+        .where(
+            Message.conversation_id == conversation.id,
+            Message.direction.in_(("inbound", "outbound")),
+        )
+    )
+    if conversation.summary_updated_at is not None:
+        query = query.where(Message.created_at > conversation.summary_updated_at)
+    if int(db.scalar(query) or 0) < every:
         return
     queue_task(
         db,
         organization_id=event.organization_id,
-        task_type="sentiment",
-        entity_type="message",
-        entity_id=uuid.UUID(str(message_id)),
-        trigger="message.received",
+        task_type="summary",
+        entity_type="conversation",
+        entity_id=conversation.id,
+        trigger="auto",
     )
 
 

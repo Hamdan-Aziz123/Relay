@@ -262,6 +262,8 @@ def on_event(db: Session, event: Event, now: datetime | None = None) -> int:
     if trigger_key is None:
         return 0
     payload = event.payload or {}
+    if payload.get("bulk_import") and not payload.get("run_automations"):
+        return 0  # CSV import with automations off (the default): old contacts get no emails
     origin = payload.get("_origin") or {}
     if int(origin.get("depth", 0)) >= MAX_DEPTH:
         return 0

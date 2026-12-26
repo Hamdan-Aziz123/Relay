@@ -1,7 +1,15 @@
 "use client";
 
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { AlertTriangle, ArrowDownRight, ArrowUpRight, Download, LayoutDashboard, Sparkles } from "lucide-react";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  AlertTriangle,
+  ArrowDownRight,
+  ArrowUpRight,
+  Download,
+  LayoutDashboard,
+  SlidersHorizontal,
+  Sparkles,
+} from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -9,13 +17,22 @@ import { PageHeader } from "@/components/layout/page-header";
 import { EmptyState } from "@/components/shared/empty-state";
 import { FormAlert } from "@/components/shared/form-alert";
 import { Button } from "@/components/ui/button";
-import { Segmented } from "@/components/ui/overlays";
+import { NextActionBadge } from "@/components/leads/lead-badges";
+import { Popover, PopoverContent, PopoverTrigger, Segmented } from "@/components/ui/overlays";
 import { Card, CardHeader, Skeleton } from "@/components/ui/surfaces";
+import { Checkbox } from "@/components/ui/toggles";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { formatRelative } from "@/lib/dates";
 import { formatDuration, formatPkrShort } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { dashboardCsvUrl, getDashboard, type DashboardRange, type Kpi } from "@/services/dashboard";
+import {
+  dashboardCsvUrl,
+  getDashboard,
+  type DashboardOverview,
+  type DashboardRange,
+  type Kpi,
+} from "@/services/dashboard";
+import { getUiPrefs, setUiPrefs, type UiPrefs } from "@/services/workspace";
 import { SOURCE_LABELS, type LeadSource } from "@/services/leads";
 
 import { Donut, PipelineBars, WeeklyChart } from "./charts";
@@ -27,6 +44,35 @@ const RANGE_KEYS: Record<(typeof RANGES)[number], DashboardRange> = {
   "90 days": "90d",
   "12 months": "365d",
 };
+
+/** Sections people can hide with "Customize" (saved per person, Phase 10). */
+const SECTIONS = [
+  { key: "kpis", label: "Key numbers" },
+  { key: "next_actions", label: "Next steps" },
+  { key: "performance", label: "Lead performance" },
+  { key: "sources", label: "Lead sources" },
+  { key: "pipeline", label: "Pipeline overview" },
+  { key: "activity", label: "Recent activity" },
+  { key: "ai", label: "AI activity" },
+  { key: "workflows", label: "Automations" },
+] as const;
+type SectionKey = (typeof SECTIONS)[number]["key"];
+
+/** A row of cards: two side by side, or one at full width when the other is hidden. */
+function Row({ wide, children }: { wide?: boolean; children: React.ReactNode[] }) {
+  const items = children.filter(Boolean);
+  if (!items.length) return null;
+  return (
+    <div
+      className={cn(
+        "grid gap-5",
+        items.length > 1 && (wide ? "xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]" : "xl:grid-cols-2"),
+      )}
+    >
+      {items}
+    </div>
+  );
+}
 
 const HELP: Record<string, string> = {
   total_leads: "All leads that aren't archived, right now.",
@@ -52,6 +98,21 @@ export function DashboardPage() {
   const [range, setRange] = useState<(typeof RANGES)[number]>("30 days");
   const key = RANGE_KEYS[range];
   const allowed = can("dashboard.view");
+  const queryClient = useQueryClient();
+  const prefs = useQuery({ queryKey: ["ui-prefs"], queryFn: getUiPrefs, enabled: allowed, staleTime: 300_000 });
+  const savePrefs = useMutation({
+    mutationFn: setUiPrefs,
+    onMutate: (next: UiPrefs) => queryClient.setQueryData(["ui-prefs"], next),
+    onSuccess: (saved) => queryClient.setQueryData(["ui-prefs"], saved),
+  });
+  const hidden = new Set(prefs.data?.dashboard_hidden ?? []);
+  const on = (section: SectionKey) => !hidden.has(section);
+  const toggleSection = (section: SectionKey) => {
+    const next = new Set(hidden);
+    if (next.has(section)) next.delete(section);
+    else next.add(section);
+    savePrefs.mutate({ dashboard_hidden: [...next] });
+  };
   const data = useQuery({
     queryKey: ["dashboard", key],
     queryFn: () => getDashboard(key),
@@ -82,6 +143,31 @@ export function DashboardPage() {
         actions={
           <>
             <Segmented options={RANGES} value={range} onChange={setRange} label="Period" />
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button variant="secondary">
+                  <SlidersHorizontal aria-hidden="true" /> Customize
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-64 p-3">
+                <p className="mb-2 text-table font-semibold">Show on this page</p>
+                <ul className="flex flex-col gap-2">
+                  {SECTIONS.map((section) => (
+                    <li key={section.key} className="flex items-center gap-2">
+                      <Checkbox
+                        id={`section-${section.key}`}
+                        checked={on(section.key)}
+                        onCheckedChange={() => toggleSection(section.key)}
+                      />
+                      <label htmlFor={`section-${section.key}`} className="cursor-pointer text-table">
+                        {section.label}
+                      </label>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-3 text-label text-ink-muted">Saved for you only.</p>
+              </PopoverContent>
+            </Popover>
             <Button variant="secondary" asChild>
               <a href={dashboardCsvUrl(key)} download>
                 <Download aria-hidden="true" /> Export
@@ -109,25 +195,34 @@ export function DashboardPage() {
             </Link>
           ) : null}
 
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
-            {d.kpis.map((kpi) => (
-              <KpiCard key={kpi.key} kpi={kpi} rangeLabel={range} />
-            ))}
-          </div>
+          {on("kpis") ? (
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
+              {d.kpis.map((kpi) => (
+                <KpiCard key={kpi.key} kpi={kpi} rangeLabel={range} />
+              ))}
+            </div>
+          ) : null}
 
-          <div className="grid gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-            <Card>
+          {on("next_actions") ? <NextSteps items={d.next_actions} /> : null}
+
+          <Row wide>
+            {on("performance") ? (
+            <Card key="performance">
               <CardHeader title="Lead performance" description="New, qualified and won leads per week (last 12 weeks)." />
               <WeeklyChart weeks={d.weekly} />
             </Card>
-            <Card>
+            ) : null}
+            {on("sources") ? (
+            <Card key="sources">
               <CardHeader title="Lead sources" description={`New leads in the last ${range}.`} />
               <Donut items={d.sources.map((s) => ({ label: SOURCE_LABELS[s.source as LeadSource] ?? s.source, count: s.count }))} />
             </Card>
-          </div>
+            ) : null}
+          </Row>
 
-          <div className="grid gap-5 xl:grid-cols-2">
-            <Card>
+          <Row>
+            {on("pipeline") ? (
+            <Card key="pipeline">
               <CardHeader
                 title="Pipeline overview"
                 description={d.pipeline_name ? `${d.pipeline_name} · leads and value (${d.currency}) per stage, right now.` : "No pipeline yet."}
@@ -139,7 +234,9 @@ export function DashboardPage() {
               />
               <PipelineBars stages={d.pipeline} />
             </Card>
-            <Card>
+            ) : null}
+            {on("activity") ? (
+            <Card key="activity">
               <CardHeader
                 title="Recent activity"
                 action={
@@ -167,10 +264,12 @@ export function DashboardPage() {
                 </ul>
               )}
             </Card>
-          </div>
+            ) : null}
+          </Row>
 
-          <div className="grid gap-5 xl:grid-cols-2">
-            <Card>
+          <Row>
+            {on("ai") ? (
+            <Card key="ai">
               <CardHeader
                 title="AI activity"
                 description={`Local AI (Ollama) in the last ${range}.`}
@@ -185,8 +284,9 @@ export function DashboardPage() {
                 <Stat label="Failed" value={d.ai.failed} tone={d.ai.failed ? "danger" : undefined} />
               </dl>
             </Card>
-            {d.workflows ? (
-              <Card>
+            ) : null}
+            {d.workflows && on("workflows") ? (
+              <Card key="workflows">
                 <CardHeader
                   title="Automations"
                   description={`Workflow runs in the last ${range}.`}
@@ -219,13 +319,49 @@ export function DashboardPage() {
                 )}
               </Card>
             ) : null}
-          </div>
+          </Row>
           <p className="text-label text-ink-muted">
             Updated {formatRelative(d.generated_at)} · times in {d.timezone}
           </p>
         </div>
       )}
     </>
+  );
+}
+
+function NextSteps({ items }: { items: DashboardOverview["next_actions"] }) {
+  return (
+    <Card>
+      <CardHeader
+        title="Next steps"
+        description="Leads that need someone now. Suggestions only, from simple rules."
+        action={
+          <Link href="/leads" className="text-table text-primary hover:underline">
+            All leads
+          </Link>
+        }
+      />
+      {items.length === 0 ? (
+        <p className="text-table text-ink-muted">Nothing waiting. Every open lead has an owner and recent contact.</p>
+      ) : (
+        <ul className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
+          {items.map((item) => (
+            <li key={item.lead_id}>
+              <Link
+                href={`/leads/${item.lead_id}`}
+                className="flex flex-col gap-1.5 rounded-control border border-border px-3 py-2.5 hover:bg-canvas"
+              >
+                <span className="flex items-center justify-between gap-2 text-table">
+                  <span className="truncate font-medium">{item.lead_name}</span>
+                  <span className="shrink-0 text-label text-ink-muted">{item.owner_name ?? "Unassigned"}</span>
+                </span>
+                <NextActionBadge action={item.action} />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
   );
 }
 

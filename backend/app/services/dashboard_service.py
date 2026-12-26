@@ -27,6 +27,7 @@ from app.core.context import MemberContext
 from app.models import (
     Activity,
     AITask,
+    Conversation,
     Lead,
     LeadQualification,
     Meeting,
@@ -43,11 +44,13 @@ from app.schemas.dashboard import (
     DashboardOverview,
     FailureItem,
     Kpi,
+    NextActionItem,
     SourcePoint,
     StagePoint,
     WeekPoint,
     WorkflowBlock,
 )
+from app.services import next_action_service
 
 logger = logging.getLogger(__name__)
 RANGES = {"7d": 7, "30d": 30, "90d": 90, "365d": 365}
@@ -294,6 +297,49 @@ def _workflows(
     )
 
 
+def _next_actions(db: Session, scope: list[Any], now: datetime) -> list[NextActionItem]:
+    """The most urgent suggestions in scope (rules only: see next_action_service)."""
+    waiting = select(Conversation.lead_id).where(Conversation.needs_response.is_(True))
+    candidates = list(
+        db.scalars(
+            select(Lead)
+            .join(PipelineStage, PipelineStage.id == Lead.stage_id)
+            .where(
+                *scope,
+                PipelineStage.kind == "open",
+                or_(
+                    Lead.possible_duplicate_of_id.is_not(None),
+                    Lead.qualification_status == "needs_review",
+                    Lead.id.in_(waiting),
+                    Lead.next_follow_up_at < now + timedelta(hours=24),
+                    Lead.owner_membership_id.is_(None),
+                    Lead.last_contacted_at.is_(None),
+                ),
+            )
+            .order_by(Lead.last_activity_at)
+            .limit(100)
+        ).unique()
+    )
+    actions = next_action_service.for_leads(db, candidates, now)
+    ranked = sorted(
+        (
+            (lead, action)
+            for lead in candidates
+            if (action := actions.get(lead.id)) is not None and action.tone != "ai"
+        ),
+        key=lambda pair: (next_action_service.TONE_RANK[pair[1].tone], pair[0].last_activity_at),
+    )
+    return [
+        NextActionItem(
+            lead_id=lead.id,
+            lead_name=lead.full_name,
+            owner_name=lead.owner.user.full_name if lead.owner else None,
+            action=action,
+        )
+        for lead, action in ranked[:6]
+    ]
+
+
 def _snapshot(
     db: Session, member: MemberContext, scope: list[Any], now: datetime
 ) -> dict[str, float]:
@@ -417,6 +463,7 @@ def _compute(
         recent_activity=_activity(db, scope),
         ai=_ai(db, member, scope, start, end),
         workflows=_workflows(db, member, start, end),
+        next_actions=_next_actions(db, scope, now),
         generated_at=now,
     )
 

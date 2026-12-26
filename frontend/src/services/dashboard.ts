@@ -1,4 +1,5 @@
 import { apiRequest } from "./api";
+import type { NextAction } from "./leads";
 
 export type DashboardRange = "7d" | "30d" | "90d" | "365d";
 
@@ -33,6 +34,7 @@ export interface DashboardOverview {
     waiting_for_approval: number;
     recent_failures: { run_id: string; workflow_name: string; lead_name: string | null; error_summary: string | null; started_at: string }[];
   } | null;
+  next_actions: { lead_id: string; lead_name: string; owner_name: string | null; action: NextAction }[];
   generated_at: string;
 }
 

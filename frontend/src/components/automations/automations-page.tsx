@@ -3,8 +3,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, MoreHorizontal, Plus, Workflow } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { PageHeader } from "@/components/layout/page-header";
@@ -59,6 +59,15 @@ export function AutomationsPage() {
   const canManage = can("workflows.manage");
   const [tab, setTab] = useState<(typeof TAB_LABELS)[number]>("All");
   const [creating, setCreating] = useState(false);
+  const params = useSearchParams();
+
+  // "New → New automation" in the header (or the W shortcut) opens the dialog through ?new=1.
+  useEffect(() => {
+    if (params.get("new") === "1" && canManage) {
+      setCreating(true);
+      router.replace("/automations");
+    }
+  }, [params, router, canManage]);
   const [deleting, setDeleting] = useState<WorkflowItem | null>(null);
 
   const stats = useQuery({ queryKey: ["automations", "stats"], queryFn: getWorkflowStats, enabled: canView });
