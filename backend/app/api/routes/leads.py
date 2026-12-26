@@ -9,6 +9,7 @@ from fastapi import APIRouter, Depends, Query, Response, status
 from fastapi.responses import StreamingResponse
 
 from app.api.deps import ClientDep, CurrentMember, DbSession, MemberContext, require
+from app.core.errors import AppError
 from app.schemas.leads import (
     ActivityOut,
     BulkAction,
@@ -67,6 +68,9 @@ def list_pipelines(member: CurrentMember, db: DbSession) -> list[PipelineOut]:
     return lead_service.pipelines(db, member)
 
 
+PAGE_SIZES = (10, 25, 50, 100)
+
+
 @router.get("/leads", response_model=LeadListResponse)
 def list_leads(
     member: Viewer,
@@ -75,8 +79,17 @@ def list_leads(
     sort: Literal["created_at", "last_activity_at", "full_name", "score"] = "created_at",
     order: Literal["asc", "desc"] = "desc",
     page: Annotated[int, Query(ge=1, le=10_000)] = 1,
-    page_size: Annotated[Literal[10, 25, 50, 100], Query()] = 10,
+    # Query strings arrive as text ("25"). A Literal[10, 25, ...] of ints would
+    # refuse "25", so take an int and check the allowed sizes ourselves.
+    page_size: Annotated[int, Query()] = 10,
 ) -> LeadListResponse:
+    if page_size not in PAGE_SIZES:
+        raise AppError(
+            "VALIDATION_ERROR",
+            "Some fields are invalid.",
+            422,
+            fields={"page_size": "Choose 10, 25, 50 or 100."},
+        )
     leads, total = lead_service.list_leads(
         db, member, filters, sort=sort, order=order, page=page, page_size=page_size
     )

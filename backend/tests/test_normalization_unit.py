@@ -23,7 +23,9 @@ def test_pakistani_mobile_numbers_normalize_to_one_value(raw: str) -> None:
 
 
 def test_foreign_and_invalid_numbers() -> None:
-    assert normalize_phone("+44 7700 900123", "PK") == "+447700900123"
+    # +44 7400 123456 is the example UK mobile in libphonenumber's own data.
+    # (07700 900xxx is reserved for TV dramas and is rejected by newer versions.)
+    assert normalize_phone("+44 7400 123456", "PK") == "+447400123456"
     assert normalize_phone("12", "PK") is None
     assert normalize_phone("not a phone", "PK") is None
     assert normalize_phone("", "PK") is None

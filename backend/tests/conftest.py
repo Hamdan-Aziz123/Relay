@@ -21,7 +21,8 @@ import pytest
 
 # ---------------------------------------------------------------- environment
 # Set before the app is imported so Settings picks them up.
-os.environ.setdefault("APP_ENV", "test")
+# Forced (not setdefault): Docker Compose passes APP_ENV=development from .env.
+os.environ["APP_ENV"] = "test"
 os.environ.setdefault("LOG_LEVEL", "WARNING")
 os.environ["EMAIL_BACKEND"] = "memory"
 os.environ["RATE_LIMIT_BACKEND"] = "memory"

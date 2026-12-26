@@ -72,7 +72,7 @@ defaults to budget).
 | Ruff lint + format (backend) | **Passed** |
 | `pipeline-rules` unit tests (9) | **Passed** (run with Node) |
 | Stand-in TypeScript check of new frontend files | Passed (only stand-in noise) |
-| 12 Pytest API tests (`test_pipeline_api.py`) | Written · **run with `make test`** |
+| 11 Pytest API tests (`test_pipeline_api.py`) | **Passed** on your Mac (make test, 26 Dec) |
 | Real `npm run typecheck` / build | **Run on your Mac** |
 | Drag and drop in the browser | **Manual check on your Mac** |
 
