@@ -221,3 +221,22 @@ Permanent ones (model missing, unreadable answer) are not retried blindly; a per
 ### Prompt injection
 A customer could write "ignore your rules". Their text is fenced off as data, and
 the AI has no power to change scores or permissions anyway.
+
+## Phase 6 concepts
+
+### Adapter pattern
+One small interface (`EmailSender.send`) with several implementations (Mailpit/SMTP,
+memory for tests). Changing the email provider means adding one class.
+
+### Idempotency (sending exactly once)
+Each approved draft version gets one `outbound_emails` row with a unique key. If the
+job runs twice, the second run sees "sent" and stops. If the worker crashed while
+sending, Relay marks it "unknown" instead of guessing, because sending twice is worse.
+
+### Human in the loop
+AI writes, a person approves. The server checks the approval for the exact version
+being sent, so editing after approval needs a new approval.
+
+### Threading emails
+Every email has a `Message-ID`. A reply carries `In-Reply-To: <that id>`, which is how
+Relay puts the customer's answer into the right conversation.

@@ -246,10 +246,18 @@ class RuleBasedProvider:
         temperature: float,
     ) -> ProviderResult:
         started = time.monotonic()
-        user = next((m.content for m in reversed(messages) if m.role == "user"), "")
-        match = re.search(r"<customer_message>(.*)</customer_message>", user, flags=re.DOTALL)
-        text = (match.group(1) if match else user).strip()
-        data = extract_with_rules(text)
+        user = next((m.content for m in messages if m.role == "user"), "")
+        found = re.findall(r"<customer_message>(.*?)</customer_message>", user, flags=re.DOTALL)
+        text = (found[-1] if found else user).strip()
+        title = str(schema.get("title", ""))
+        if title == "EmailDraftOutput":
+            data = _draft_with_rules(text)
+        elif title == "ConversationSummary":
+            data = _summary_with_rules(found)
+        elif title == "SentimentResult":
+            data = _sentiment_with_rules(text)
+        else:
+            data = extract_with_rules(text)
         return ProviderResult(
             data=data,
             raw_output=json.dumps(data),
@@ -340,6 +348,55 @@ def extract_with_rules(text: str) -> dict[str, Any]:
         "field_confidence": found,
         "confidence": round(0.3 + 0.1 * known, 2),
     }
+
+
+def _draft_with_rules(text: str) -> dict[str, Any]:
+    return {
+        "subject": "Re: your inquiry",
+        "body": (
+            "Dear customer,\n\nThank you for contacting us. We have received your message "
+            "and a member of our team will share suitable options shortly. Could you let us "
+            "know a good time for a short call?\n\nKind regards"
+        ),
+        "tone_used": "professional",
+        "assumptions": ["Written from a template (no AI model)."],
+        "needs_info": ["Specific options to offer"],
+    }
+
+
+def _summary_with_rules(texts: list[str]) -> dict[str, Any]:
+    data = extract_with_rules(" ".join(texts))
+    requirements = [
+        f"{label}: {value}"
+        for label, value in (
+            ("Intent", data["intent"] if data["intent"] != "unknown" else None),
+            ("Budget", f"PKR {int(data['budget_amount']):,}" if data["budget_amount"] else None),
+            ("Location", data["location"]),
+            ("Timeline", data["timeline_text"]),
+        )
+        if value
+    ]
+    return {
+        "overview": f"{len(texts)} customer message(s). Summary made with keyword rules.",
+        "requirements": requirements,
+        "decisions": [],
+        "outstanding_questions": [f"Confirm {m}" for m in data["missing_info"][:3]],
+        "commitments": [],
+        "next_steps": ["Reply to the customer"],
+    }
+
+
+_NEGATIVE = ("not happy", "disappointed", "angry", "worst", "complain", "no longer", "stop")
+_POSITIVE = ("thank", "great", "perfect", "interested", "love", "excellent", "sounds good")
+
+
+def _sentiment_with_rules(text: str) -> dict[str, Any]:
+    lower = text.lower()
+    if any(word in lower for word in _NEGATIVE):
+        return {"label": "negative", "confidence": 0.6, "reason": "Negative words"}
+    if any(word in lower for word in _POSITIVE):
+        return {"label": "positive", "confidence": 0.6, "reason": "Positive words"}
+    return {"label": "neutral", "confidence": 0.5, "reason": "No strong words"}
 
 
 def get_provider(name: str | None = None) -> AIProvider:

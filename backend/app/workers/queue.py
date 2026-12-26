@@ -22,6 +22,18 @@ def enqueue_qualification(task_id: str) -> None:
         celery_app.send_task("ai.qualify_lead", args=[task_id], queue="ai")
 
 
+def enqueue_ai(task_name: str, task_id: str) -> None:
+    """Draft / summary / sentiment jobs ("ai.generate_draft", ...) on the AI queue."""
+    if _enabled():
+        celery_app.send_task(task_name, args=[task_id], queue="ai")
+
+
+def enqueue_outbound(outbound_id: str) -> None:
+    """An approved customer email, on the default queue."""
+    if _enabled():
+        celery_app.send_task("email.send_outbound", args=[outbound_id], queue="default")
+
+
 def enqueue_event_dispatch() -> None:
     if _enabled():
         celery_app.send_task("events.dispatch", queue="default")

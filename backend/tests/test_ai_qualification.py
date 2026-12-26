@@ -118,7 +118,7 @@ def dispatch() -> int:
 
 def only_task() -> AITask:
     with SessionLocal() as db, system_context(db):
-        tasks = list(db.scalars(select(AITask)))
+        tasks = list(db.scalars(select(AITask).where(AITask.type == "qualification")))
         assert len(tasks) == 1
         return tasks[0]
 
@@ -221,7 +221,9 @@ def test_invalid_output_gets_one_correction_then_review(
     # A correction that works is accepted.
     owner.post(f"/api/v1/leads/{first_lead(owner)['id']}/qualify")
     with SessionLocal() as db, system_context(db):
-        new_task = db.scalar(select(AITask).where(AITask.status == "queued"))
+        new_task = db.scalar(
+            select(AITask).where(AITask.status == "queued", AITask.type == "qualification")
+        )
     fixed = FakeModel(AIInvalidOutputError("not JSON", raw_output="oops"), GOOD)
     assert new_task is not None
     assert process_qualification_task(new_task.id, provider=fixed) == "succeeded"
@@ -412,7 +414,7 @@ def test_settings_turn_off_auto_qualification(make_client: Callable[[], TestClie
     submit_inquiry(make_client)
     dispatch()
     with SessionLocal() as db, system_context(db):
-        assert db.scalar(select(AITask)) is None
+        assert db.scalar(select(AITask).where(AITask.type == "qualification")) is None
 
 
 def test_stale_running_task_is_requeued(

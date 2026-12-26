@@ -96,6 +96,13 @@ class AIAgentConfigOut(BaseModel):
     temperature: float
     timeout_s: int
     auto_qualify_new_leads: bool
+    tone: str
+    email_instructions: str
+    email_signature: str
+    response_length: Literal["short", "medium", "detailed"]
+    require_email_approval: bool
+    agents_can_self_approve: bool
+    analyze_sentiment: bool
     version: int
     updated_at: datetime
 
@@ -145,6 +152,13 @@ class AIAgentConfigUpdate(BaseModel):
     temperature: float | None = Field(default=None, ge=0, le=1)
     timeout_s: int | None = Field(default=None, ge=10, le=300)
     auto_qualify_new_leads: bool | None = None
+    tone: Literal["professional", "friendly", "formal", "conversational"] | None = None
+    email_instructions: Annotated[str, StringConstraints(max_length=1500)] | None = None
+    email_signature: Annotated[str, StringConstraints(max_length=500)] | None = None
+    response_length: Literal["short", "medium", "detailed"] | None = None
+    require_email_approval: bool | None = None
+    agents_can_self_approve: bool | None = None
+    analyze_sentiment: bool | None = None
 
     @field_validator("scoring_weights")
     @classmethod

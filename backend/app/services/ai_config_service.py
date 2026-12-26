@@ -77,6 +77,13 @@ def to_out(config: AIAgentConfig) -> AIAgentConfigOut:
         temperature=float(config.temperature),
         timeout_s=config.timeout_s,
         auto_qualify_new_leads=config.auto_qualify_new_leads,
+        tone=config.tone,
+        email_instructions=config.email_instructions,
+        email_signature=config.email_signature,
+        response_length=config.response_length,  # type: ignore[arg-type]
+        require_email_approval=config.require_email_approval,
+        agents_can_self_approve=config.agents_can_self_approve,
+        analyze_sentiment=config.analyze_sentiment,
         version=config.version,
         updated_at=config.updated_at,
     )

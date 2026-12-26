@@ -97,6 +97,13 @@ export interface AIAgentConfig {
   temperature: number;
   timeout_s: number;
   auto_qualify_new_leads: boolean;
+  tone: "professional" | "friendly" | "formal" | "conversational";
+  email_instructions: string;
+  email_signature: string;
+  response_length: "short" | "medium" | "detailed";
+  require_email_approval: boolean;
+  agents_can_self_approve: boolean;
+  analyze_sentiment: boolean;
   version: number;
   updated_at: string;
 }

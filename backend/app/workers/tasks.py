@@ -4,19 +4,23 @@
 - `email.send`: delivers one of Relay's own emails through SMTP (Mailpit).
 - `events.dispatch`: reads the outbox and starts the work events call for (every 5 s).
 - `ai.qualify_lead`: runs one AI qualification (queue "ai", one at a time).
-- `ai.sweep_stale`: re-queues AI tasks whose worker disappeared (every 5 min).
+- `ai.generate_draft`, `ai.summarize_conversation`, `ai.analyze_sentiment`: inbox AI jobs.
+- `email.send_outbound`: sends one approved customer email, exactly once.
+- `ai.sweep_stale`: re-queues AI tasks / emails whose worker disappeared (every 5 min).
 """
 
 import logging
 import smtplib
 from typing import Any
 
+from app.ai.inbox_tasks import process_draft_task, process_sentiment_task, process_summary_task
 from app.ai.qualification import process_qualification_task
 from app.core.config import get_settings
 from app.core.database import SessionLocal
 from app.integrations.email.message import EmailMessage
 from app.integrations.email.smtp import send_via_smtp
 from app.services import ai_task_service
+from app.services.draft_service import deliver_outbound
 from app.workers.celery_app import celery_app
 
 logger = logging.getLogger(__name__)
@@ -52,6 +56,37 @@ def qualify_lead(self: Any, task_id: str) -> str:
     if status == "retry":
         # Ollama was down or too slow: wait 15 s, 30 s, 60 s ... and try again.
         raise self.retry(countdown=min(300, 15 * 2**self.request.retries))
+    return status
+
+
+def _ai_job(self: Any, processor: Any, task_id: str) -> str:
+    status = str(processor(task_id))
+    if status == "retry":
+        raise self.retry(countdown=min(300, 15 * 2**self.request.retries))
+    return status
+
+
+@celery_app.task(name="ai.generate_draft", bind=True, max_retries=5)
+def generate_draft(self: Any, task_id: str) -> str:
+    return _ai_job(self, process_draft_task, task_id)
+
+
+@celery_app.task(name="ai.summarize_conversation", bind=True, max_retries=5)
+def summarize_conversation(self: Any, task_id: str) -> str:
+    return _ai_job(self, process_summary_task, task_id)
+
+
+@celery_app.task(name="ai.analyze_sentiment", bind=True, max_retries=5)
+def analyze_sentiment(self: Any, task_id: str) -> str:
+    return _ai_job(self, process_sentiment_task, task_id)
+
+
+@celery_app.task(name="email.send_outbound", bind=True, max_retries=5)
+def send_outbound(self: Any, outbound_id: str) -> str:
+    # deliver_outbound sends at most once (idempotency key + "sending" guard).
+    status = deliver_outbound(outbound_id)
+    if status == "retry":
+        raise self.retry(countdown=min(300, 10 * 2**self.request.retries))
     return status
 
 

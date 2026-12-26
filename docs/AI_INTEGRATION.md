@@ -113,3 +113,18 @@ while still extracting the facts correctly (confidence 0.90), so every fact coun
   confidence threshold go to a person.
 - Sentiment, summaries and email drafts arrive in Phase 6.
 - The keyword-rules provider (`AI_PROVIDER=rules`) is a demo fallback, not AI.
+
+## 8. Inbox AI (Phase 6)
+
+| Job | Prompt | Output schema | When |
+|---|---|---|---|
+| Reply draft | `email_draft@v1` | `EmailDraftOutput` {subject, body, tone_used, assumptions, needs_info} | Generate reply / refine buttons |
+| Summary | `summary@v1` | `ConversationSummary` {overview, requirements, decisions, outstanding_questions, commitments, next_steps} | Summarize button |
+| Sentiment | `sentiment@v1` | `SentimentResult` {label, confidence, reason} | Every customer message (if enabled) |
+
+- Same safety as qualification: customer text fenced, JSON schema with every field
+  required, Pydantic check + one correction, 3 attempts when Ollama is down.
+- The draft prompt forbids inventing prices, availability or promises; missing facts go to
+  `needs_info`, shown to the writer as "Add before sending".
+- Drafts use temperature ≥ 0.3 (a little variety); extraction stays at 0.1.
+- The AI never sends: see ARCHITECTURE.md §9.

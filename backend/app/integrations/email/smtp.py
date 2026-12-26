@@ -34,12 +34,15 @@ def ensure_smtp_allowed(settings: Settings) -> None:
 
 def build_mime(message: EmailMessage, sender: str) -> MimeMessage:
     mime = MimeMessage()
-    mime["From"] = sender
+    headers = dict(message.headers)
+    # A caller may set From / Message-ID itself (customer replies need a fixed
+    # Message-ID so a retry can be recognised); otherwise use the defaults.
+    mime["From"] = headers.pop("From", sender)
     mime["To"] = message.to
     mime["Subject"] = message.subject
     mime["Date"] = formatdate(localtime=False)
-    mime["Message-ID"] = make_msgid(domain="relay.local")
-    for name, value in message.headers.items():
+    mime["Message-ID"] = headers.pop("Message-ID", make_msgid(domain="relay.local"))
+    for name, value in headers.items():
         mime[name] = value
     mime.set_content(message.text)
     if message.html:

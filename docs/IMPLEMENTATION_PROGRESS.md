@@ -15,7 +15,7 @@ _Last updated: 2026-12-26_
 | 3 | Lead capture, deduplication, leads | **Completed · Partly tested** | Migration, RLS, concurrency pattern verified on PostgreSQL 16; app tests written, not run. D7, D9, D12 defaults applied |
 | 4 | CRM pipeline | **Completed · Tested** | `make test` green on your Mac (115 backend, 62 frontend). See phases/PHASE_4.md |
 | 5 | Background jobs + AI qualification | **Completed · Partly tested** | Unit tests pass; DB tests + benchmark + live Ollama check on your Mac. See phases/PHASE_5.md, AI_INTEGRATION.md |
-| 6 | Inbox, AI drafting, approval, Mailpit | Pending | |
+| 6 | Inbox, AI drafting, approval, Mailpit | **Completed · Partly tested** | Unit tests pass; DB tests + browser/Mailpit check on your Mac. See phases/PHASE_6.md |
 | 7 | Calendar & meetings | Pending | |
 | 8 | Workflow engine & builder | Pending | |
 | 9 | AI Agent, dashboard, settings, notifications | Pending | |

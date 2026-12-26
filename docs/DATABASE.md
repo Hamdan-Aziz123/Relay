@@ -4,7 +4,7 @@ PostgreSQL 16. Tables are created by SQL migrations in
 `backend/migrations/versions/` (applied automatically by `make up`, or with
 `make migrate`). Python classes describing them are in `backend/app/models/`.
 
-_Last updated: Phase 5 (26 Dec 2026)_
+_Last updated: Phase 6 (26 Dec 2026)_
 
 ## Conventions
 
@@ -106,6 +106,19 @@ Index `ix_leads_stage_position (stage_id, position)` keeps column queries fast.
 | `lead_qualifications` | Every result (history kept, append-only): extracted facts, field confidences, confidence, score, score breakdown, priority, summary, missing info, next action, review reasons |
 
 `leads.qualification_status` now moves through `pending → processing → completed / needs_review / failed`.
+
+## Phase 6 tables (migration 0006)
+
+| Table | What it holds |
+|---|---|
+| `conversations` | One email thread per lead: subject, status (open/closed/archived), unread count, needs response, latest sentiment, AI summary |
+| `messages` | inbound (customer), outbound (sent), internal_note; sentiment; `email_message_id` (unique per org) and `in_reply_to` for threading; delete not allowed for the app |
+| `email_drafts` | AI or manual replies, `version`, status generating → draft → submitted → approved → sending → sent (or rejected / withdrawn / failed); only one active per conversation |
+| `approvals` | Who approved/rejected which draft version and why (append-only) |
+| `outbound_emails` | One row per email leaving Relay; **unique `idempotency_key`** (`draft:<id>:v<version>`), fixed Message-ID, attempts, last error |
+
+`ai_agent_configs` gained: `email_signature`, `response_length`, `require_email_approval`,
+`agents_can_self_approve`, `analyze_sentiment`.
 
 ## Database roles
 

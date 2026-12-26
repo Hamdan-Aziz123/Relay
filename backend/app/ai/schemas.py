@@ -136,18 +136,18 @@ class QualificationExtraction(BaseModel):
         return self
 
 
-def _require_all(schema: dict[str, Any]) -> None:
+def require_all_fields(schema: dict[str, Any]) -> None:
     """Mark every property as required, so Ollama's structured output always
     includes it (null is still allowed where the field is optional)."""
     properties = schema.get("properties")
     if isinstance(properties, dict):
         schema["required"] = list(properties)
     for definition in schema.get("$defs", {}).values():
-        _require_all(definition)
+        require_all_fields(definition)
 
 
 def qualification_json_schema() -> dict[str, Any]:
     """The JSON schema sent to Ollama's `format` option."""
     schema = QualificationExtraction.model_json_schema()
-    _require_all(schema)
+    require_all_fields(schema)
     return schema

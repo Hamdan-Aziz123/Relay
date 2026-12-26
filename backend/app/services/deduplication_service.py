@@ -320,6 +320,13 @@ def capture(db: Session, organization: Organization, data: InquiryInput) -> Capt
             link=f"/leads/{lead.id}",
         )
 
+    # The message also goes to the inbox (imported here: inbox_service imports
+    # lead_service, which imports this module).
+    from app.services import inbox_service
+
+    db.flush()
+    inbox_service.record_inquiry(db, lead, inquiry)
+
     event_service.emit(
         db,
         organization.id,

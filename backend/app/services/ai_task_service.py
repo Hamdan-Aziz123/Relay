@@ -10,6 +10,7 @@
 
 import logging
 import uuid
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import select
@@ -18,7 +19,7 @@ from sqlalchemy.orm import Session
 from app.ai.qualification import should_auto_qualify
 from app.core.database import run_after_commit
 from app.core.tenancy import system_context
-from app.models import AITask, Event, Lead, Organization
+from app.models import AITask, EmailDraft, Event, Lead, Organization, OutboundEmail
 from app.services import ai_config_service
 from app.workers import queue
 
@@ -66,6 +67,49 @@ def queue_qualification(
     return task
 
 
+CELERY_NAMES = {
+    "summary": "ai.summarize_conversation",
+    "sentiment": "ai.analyze_sentiment",
+}
+
+
+def queue_task(
+    db: Session,
+    *,
+    organization_id: uuid.UUID,
+    task_type: str,
+    entity_type: str,
+    entity_id: uuid.UUID,
+    trigger: str,
+    requested_by_membership_id: uuid.UUID | None = None,
+) -> AITask:
+    """Queue a summary or sentiment job (one open job per item at a time)."""
+    existing = db.scalar(
+        select(AITask).where(
+            AITask.entity_id == entity_id,
+            AITask.type == task_type,
+            AITask.status.in_(("queued", "running")),
+        )
+    )
+    if existing is not None:
+        return existing
+    task = AITask(
+        organization_id=organization_id,
+        type=task_type,
+        entity_type=entity_type,
+        entity_id=entity_id,
+        status="queued",
+        trigger=trigger,
+        requested_by_membership_id=requested_by_membership_id,
+        queued_at=datetime.now(UTC),
+    )
+    db.add(task)
+    db.flush()
+    task_id, name = str(task.id), CELERY_NAMES[task_type]
+    run_after_commit(db, lambda: queue.enqueue_ai(name, task_id))
+    return task
+
+
 def dispatch_events(db: Session, limit: int = 50) -> int:
     """Process waiting outbox events. Returns how many were handled."""
     handled = 0
@@ -83,6 +127,8 @@ def dispatch_events(db: Session, limit: int = 50) -> int:
             event.attempts += 1
             if event.type == "lead.created":
                 _on_lead_created(db, event)
+            elif event.type == "message.received":
+                _on_message_received(db, event)
             event.dispatched_at = datetime.now(UTC)
             handled += 1
         db.commit()
@@ -109,6 +155,32 @@ def _on_lead_created(db: Session, event: Event) -> None:
     queue_qualification(db, lead, trigger="lead.created")
 
 
+def _requeue_callback(task: AITask) -> Callable[[], None]:
+    task_id = str(task.id)
+    if task.type == "qualification":
+        return lambda: queue.enqueue_qualification(task_id)
+    name = {"draft": "ai.generate_draft", **CELERY_NAMES}.get(task.type, "ai.generate_draft")
+    return lambda: queue.enqueue_ai(name, task_id)
+
+
+def _on_message_received(db: Session, event: Event) -> None:
+    message_id = event.payload.get("message_id")
+    organization = db.get(Organization, event.organization_id)
+    if not message_id or organization is None:
+        return
+    config = ai_config_service.get_or_create(db, organization)
+    if not config.analyze_sentiment:
+        return
+    queue_task(
+        db,
+        organization_id=event.organization_id,
+        task_type="sentiment",
+        entity_type="message",
+        entity_id=uuid.UUID(str(message_id)),
+        trigger="message.received",
+    )
+
+
 def sweep_stale_tasks(db: Session) -> int:
     """Re-queue AI tasks whose worker vanished (crash, restart). Returns the count."""
     now = datetime.now(UTC)
@@ -131,14 +203,32 @@ def sweep_stale_tasks(db: Session) -> int:
                 task.error_code = "AI_TASK_STUCK"
                 task.error_message = "The worker stopped before finishing. Try Re-analyze."
                 task.finished_at = now
-                lead = db.get(Lead, task.entity_id)
-                if lead is not None:
-                    lead.qualification_status = "failed"
+                if task.type == "qualification":
+                    lead = db.get(Lead, task.entity_id)
+                    if lead is not None:
+                        lead.qualification_status = "failed"
+                elif task.type == "draft":
+                    draft = db.get(EmailDraft, task.entity_id)
+                    if draft is not None and draft.status == "generating":
+                        draft.status = "failed"
+                        draft.error_message = "The AI stopped before finishing. Try again."
             else:
                 task.status = "queued"
-                task_id = str(task.id)
-                run_after_commit(db, lambda task_id=task_id: queue.enqueue_qualification(task_id))
+                run_after_commit(db, _requeue_callback(task))
+        # Approved emails whose job was lost (e.g. Redis restarted) are queued again.
+        # Same row, same idempotency key: it can still only be sent once.
+        for outbound in db.scalars(
+            select(OutboundEmail)
+            .where(OutboundEmail.status == "queued", OutboundEmail.updated_at < now - STALE_QUEUED)
+            .with_for_update(skip_locked=True)
+        ):
+            count += 1
+            outbound.updated_at = now
+            outbound_id = str(outbound.id)
+            run_after_commit(
+                db, lambda outbound_id=outbound_id: queue.enqueue_outbound(outbound_id)
+            )
         db.commit()
     if count:
-        logger.warning("Re-queued or failed %s stuck AI task(s)", count)
+        logger.warning("Re-queued or failed %s stuck AI task(s) / email(s)", count)
     return count

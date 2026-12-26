@@ -6,6 +6,7 @@ from app.api.routes import (
     ai,
     auth,
     health,
+    inbox,
     invitations,
     leads,
     organizations,
@@ -26,3 +27,4 @@ api_router.include_router(leads.router)
 api_router.include_router(public.router)
 api_router.include_router(pipeline.router)
 api_router.include_router(ai.router)
+api_router.include_router(inbox.router)

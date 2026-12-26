@@ -9,6 +9,7 @@ import {
   CalendarClock,
   FileText,
   Inbox,
+  Mail,
   MoreHorizontal,
   Pencil,
   StickyNote,
@@ -160,6 +161,13 @@ export function LeadDetailPage({ leadId }: { leadId: string }) {
           </p>
         </div>
         <div className="flex items-center gap-2">
+          {data.email ? (
+            <Button variant="secondary" asChild>
+              <Link href={`/inbox?lead=${data.id}`}>
+                <Mail aria-hidden="true" /> Conversation
+              </Link>
+            </Button>
+          ) : null}
           {perms.can_edit ? (
             <Button variant="secondary" onClick={() => setEditing(true)}>
               <Pencil aria-hidden="true" /> Edit

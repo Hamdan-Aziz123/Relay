@@ -83,6 +83,13 @@ export function AIAgentPage() {
         temperature: d.temperature,
         timeout_s: d.timeout_s,
         auto_qualify_new_leads: d.auto_qualify_new_leads,
+        tone: d.tone,
+        email_instructions: d.email_instructions,
+        email_signature: d.email_signature,
+        response_length: d.response_length,
+        require_email_approval: d.require_email_approval,
+        agents_can_self_approve: d.agents_can_self_approve,
+        analyze_sentiment: d.analyze_sentiment,
       }),
     onSuccess: (next) => {
       queryClient.setQueryData(["ai-agent", "config"], next);
@@ -146,7 +153,9 @@ export function AIAgentPage() {
           <TabsTrigger value="general">General</TabsTrigger>
           <TabsTrigger value="qualification">Lead Qualification</TabsTrigger>
           <TabsTrigger value="scoring">Lead Scoring</TabsTrigger>
+          <TabsTrigger value="style">Communication Style</TabsTrigger>
           <TabsTrigger value="model">Model Settings</TabsTrigger>
+          <TabsTrigger value="approval">Approval Settings</TabsTrigger>
           <TabsTrigger value="activity">AI Activity</TabsTrigger>
         </TabsList>
 
@@ -202,8 +211,16 @@ export function AIAgentPage() {
           <ScoringTab draft={draft} set={set} total={total} />
         </TabsContent>
 
+        <TabsContent value="style">
+          <StyleTab draft={draft} set={set} />
+        </TabsContent>
+
         <TabsContent value="model">
           <ModelTab draft={draft} set={set} />
+        </TabsContent>
+
+        <TabsContent value="approval">
+          <ApprovalTab draft={draft} set={set} />
         </TabsContent>
 
         <TabsContent value="activity">
@@ -421,6 +438,116 @@ function NumberField({ label, value, min, max, onChange }: { label: string; valu
         onChange={(e) => onChange(Number(e.target.value))}
       />
     </label>
+  );
+}
+
+const TONES: { key: Draft["tone"]; label: string; hint: string }[] = [
+  { key: "professional", label: "Professional", hint: "Clear, courteous, efficient" },
+  { key: "friendly", label: "Friendly", hint: "Warm and approachable" },
+  { key: "formal", label: "Formal", hint: "Traditional business tone" },
+  { key: "conversational", label: "Conversational", hint: "Relaxed, short sentences" },
+];
+
+function StyleTab({ draft, set }: { draft: Draft; set: Setter }) {
+  return (
+    <Card className="max-w-3xl">
+      <CardHeader title="Communication Style" description="How AI-drafted emails should sound. A person always reviews them." />
+      <fieldset>
+        <legend className="text-table font-medium">Tone</legend>
+        <div className="mt-2 grid gap-2 sm:grid-cols-2">
+          {TONES.map((tone) => (
+            <label
+              key={tone.key}
+              className={cn(
+                "flex cursor-pointer flex-col rounded-control border p-3 text-table",
+                draft.tone === tone.key ? "border-primary bg-hover" : "border-border hover:bg-subtle",
+              )}
+            >
+              <span className="flex items-center gap-2 font-medium">
+                <input
+                  type="radio"
+                  name="tone"
+                  className="accent-[var(--color-primary)]"
+                  checked={draft.tone === tone.key}
+                  onChange={() => set("tone", tone.key)}
+                />
+                {tone.label}
+              </span>
+              <span className="ml-5 text-label text-ink-muted">{tone.hint}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <label className="mt-5 block text-table font-medium">
+        Response length
+        <NativeSelect className="mt-1.5 max-w-xs" value={draft.response_length} onChange={(e) => set("response_length", e.target.value as Draft["response_length"])}>
+          <option value="short">Short</option>
+          <option value="medium">Medium</option>
+          <option value="detailed">Detailed</option>
+        </NativeSelect>
+      </label>
+      <label className="mt-5 block text-table font-medium">
+        Email instructions
+        <Textarea
+          className="mt-1.5"
+          rows={3}
+          maxLength={1500}
+          placeholder="e.g. Always thank the customer, confirm one concrete next step, and never quote a final price."
+          value={draft.email_instructions}
+          onChange={(e) => set("email_instructions", e.target.value)}
+        />
+      </label>
+      <label className="mt-5 block text-table font-medium">
+        Signature <span className="font-normal text-ink-muted">(empty = salesperson’s name and business name)</span>
+        <Textarea className="mt-1.5" rows={3} maxLength={500} value={draft.email_signature} onChange={(e) => set("email_signature", e.target.value)} />
+      </label>
+    </Card>
+  );
+}
+
+function ToggleRow({ title, hint, checked, onChange }: { title: string; hint: string; checked: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <label className="flex items-center justify-between gap-4 py-3 text-table font-medium">
+      <span>
+        {title}
+        <span className="block text-label font-normal text-ink-muted">{hint}</span>
+      </span>
+      <Switch checked={checked} onCheckedChange={onChange} />
+    </label>
+  );
+}
+
+function ApprovalTab({ draft, set }: { draft: Draft; set: Setter }) {
+  return (
+    <Card className="max-w-3xl">
+      <CardHeader title="Approval Settings" description="Where a person must check AI work before anything leaves Relay." />
+      <div className="divide-y divide-border">
+        <ToggleRow
+          title="Require approval before sending emails"
+          hint="Recommended. Sales Managers, Admins and Owners can approve."
+          checked={draft.require_email_approval}
+          onChange={(v) => set("require_email_approval", v)}
+        />
+        <ToggleRow
+          title="Allow Sales Agents to approve their own drafts"
+          hint="Off: agents submit drafts for a manager to approve."
+          checked={draft.agents_can_self_approve}
+          onChange={(v) => set("agents_can_self_approve", v)}
+        />
+        <ToggleRow
+          title="Read the mood of customer messages"
+          hint="The AI labels each incoming message Positive, Neutral or Negative."
+          checked={draft.analyze_sentiment}
+          onChange={(v) => set("analyze_sentiment", v)}
+        />
+      </div>
+      {!draft.require_email_approval ? (
+        <p className="mt-3 rounded-control border border-[#fde68a] bg-warning-bg px-3 py-2 text-table text-warning-ink">
+          With approval off, anyone who can reply to a lead can send emails directly. AI never sends on its own either way.
+        </p>
+      ) : null}
+      <p className="mt-3 text-label text-ink-muted">Low-confidence qualifications always go to manual review (Lead Qualification tab).</p>
+    </Card>
   );
 }
 

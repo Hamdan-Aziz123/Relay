@@ -74,3 +74,25 @@ answers 404.
 | `GET /ai-agent/config`, `PATCH /ai-agent/config` | ai_agent.configure | Settings; send `version` (409 `VERSION_CONFLICT` if stale); weights must total 100 |
 | `POST /ai/qualification/preview` `{sample, …unsaved settings}` | ai_agent.configure | Runs the model on a sample, saves nothing (6/min) |
 | `GET /integrations/ai/status`, `POST /integrations/ai/test` | ai_agent.configure | Ollama reachable? model installed? sample timing |
+
+## Inbox, drafts and approvals (Phase 6)
+
+| Method & path | Permission | What it does |
+|---|---|---|
+| `GET /conversations?view=&q=&lead_id=&page=` | conversations.view (own leads for agents) | List + counts per filter |
+| `GET /conversations/{id}`, `PATCH /conversations/{id}` | conversations.view | Detail (summary, active draft, permissions); status / needs_response |
+| `POST /conversations/{id}/read` | conversations.view | Mark as read |
+| `GET /conversations/{id}/messages`, `POST /conversations/{id}/notes` | conversations.view | Thread; internal note |
+| `POST /conversations/{id}/summarize` | conversations.view | `202` AI summary job |
+| `POST /conversations/{id}/drafts` `{instructions?}` | drafts.generate | `202` AI draft (status `generating`) |
+| `POST /conversations/{id}/drafts/manual` `{subject, body}` | drafts.generate | Hand-written draft |
+| `POST /drafts/{id}/refine` `{action}` | drafts.generate | regenerate / shorter / more_professional / improve_tone |
+| `PATCH /drafts/{id}` `{version, subject?, body?}` | drafts.generate | Edit (409 `VERSION_CONFLICT` if stale) |
+| `POST /drafts/{id}/submit` | drafts.generate | → `submitted`, approvers notified |
+| `POST /drafts/{id}/approve` `{comment?}` | drafts.approve | Approve & send |
+| `POST /drafts/{id}/reject` `{comment}` | drafts.approve | Send back |
+| `POST /drafts/{id}/withdraw` | writer or approver | Cancel / discard |
+| `POST /drafts/{id}/send` | drafts.generate | Only when approval is off, else 409 `APPROVAL_REQUIRED` |
+| `POST /drafts/{id}/retry-send` | writer or approver | After a failed send |
+| `POST /dev/inbound-email` | org.settings, not production | Customer reply simulator |
+| `POST /integrations/email/test` | integrations.manage | Test email to yourself |

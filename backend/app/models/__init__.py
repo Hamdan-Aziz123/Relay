@@ -28,22 +28,28 @@ from app.models.identity import (
     User,
     UserSession,
 )
+from app.models.inbox import Approval, Conversation, EmailDraft, Message, OutboundEmail
 
 __all__ = [
     "AIAgentConfig",
     "AITask",
     "Activity",
+    "Approval",
     "AuditLog",
+    "Conversation",
+    "EmailDraft",
     "Event",
     "Inquiry",
     "Invitation",
     "Lead",
     "LeadQualification",
+    "Message",
     "Note",
     "Notification",
     "Organization",
     "OrganizationCounter",
     "OrganizationMembership",
+    "OutboundEmail",
     "PasswordResetToken",
     "Pipeline",
     "PipelineStage",

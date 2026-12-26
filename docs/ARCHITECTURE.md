@@ -148,3 +148,23 @@ consistent.
 | Hand-written shadcn-style components | The shadcn CLI needs network access during setup; the components follow the same open-source patterns (Radix + Tailwind + cva) |
 | Native `<select>` for simple dropdowns | Accessible and keyboard-friendly with no extra code |
 | No placeholder buttons | Features appear in the shell only when they work (master prompt §12) |
+
+
+## 9. Adapters and the human in the loop (Phase 6)
+
+Relay talks to outside services through small **adapters**: one interface, one
+class per provider. Business code never knows which one is used.
+
+| Interface | Implementations | Chosen by |
+|---|---|---|
+| `AIProvider` (`app/ai/client.py`) | `OllamaProvider`, `RuleBasedProvider` | AI Agent → Model Settings |
+| `EmailSender` (`app/integrations/email/base.py`) | `SmtpSender` (Mailpit locally), `MemorySender` (tests) | `EMAIL_BACKEND` |
+
+Adding Gmail, SendGrid or an IMAP inbox later means adding a class, not changing
+the inbox code.
+
+**Why the AI never sends email:** an AI draft is only text in `email_drafts`. To
+leave Relay it must be submitted, approved by a person allowed to approve (the
+approval row records who, when and which version), and then sent by the worker,
+which checks that approval again and uses a unique idempotency key so a retry
+can never send twice.

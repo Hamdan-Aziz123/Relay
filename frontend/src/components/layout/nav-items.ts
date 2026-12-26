@@ -38,13 +38,14 @@ export const DEV_NAV: NavItem[] = [
   { label: "Design system", href: "/dev/design-system", icon: Palette, phase: 1 },
 ];
 
-/** Settings sub-pages (Settings boards). Overview, Integrations, Notifications
+/** Settings sub-pages (Settings boards). Overview, Notifications
  * and Security arrive in later phases and are not listed until they work. */
 export const SETTINGS_NAV: { label: string; href: string; permission?: string }[] = [
   { label: "Organization", href: "/settings/organization" },
   { label: "Team", href: "/settings/team", permission: "team.manage" },
   { label: "Pipelines", href: "/settings/pipelines", permission: "org.settings" },
   { label: "Roles & Permissions", href: "/settings/roles" },
+  { label: "Integrations", href: "/settings/integrations", permission: "integrations.manage" },
   { label: "Profile", href: "/settings/profile" },
 ];
 
