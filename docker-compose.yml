@@ -1,0 +1,121 @@
+# Relay local development stack.
+#
+#   make up      start everything in the background
+#   make logs    follow the logs
+#   make down    stop (your data is kept in the "pgdata" volume)
+#
+# Runs in Docker:  PostgreSQL, Redis, Mailpit, the FastAPI API, the Celery
+#                  worker and Celery Beat.
+# Runs on your Mac: the Next.js frontend (`make web`) and Ollama (the app).
+#
+# Ports are bound to 127.0.0.1 only, so nothing is reachable from other
+# computers on your network.
+#
+# Every ${VAR:-default} can be overridden in a `.env` file next to this one
+# (copy .env.example to .env).
+
+name: relay
+
+x-backend-env: &backend-env
+  APP_ENV: ${APP_ENV:-development}
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-relay}:${POSTGRES_PASSWORD:-relay}@postgres:5432/${POSTGRES_DB:-relay}
+  REDIS_URL: redis://redis:6379/0
+  OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+  SMTP_HOST: mailpit
+  SMTP_PORT: "1025"
+  CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+  APP_BASE_URL: ${APP_BASE_URL:-http://localhost:3000}
+  SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
+
+x-backend-base: &backend-base
+  build:
+    context: ./backend
+  environment: *backend-env
+  volumes:
+    - ./backend:/app # your code, so changes apply without rebuilding
+  extra_hosts:
+    - "host.docker.internal:host-gateway" # lets containers reach Ollama on your Mac
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+  restart: unless-stopped
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-relay}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-relay}
+      POSTGRES_DB: ${POSTGRES_DB:-relay}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    # Redis only carries job messages; the real data lives in PostgreSQL.
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "128mb"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  mailpit:
+    image: axllent/mailpit:latest
+    # Catches every email Relay sends. Web inbox: http://localhost:8025
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+    environment:
+      MP_MAX_MESSAGES: "2000"
+    restart: unless-stopped
+
+  backend:
+    <<: *backend-base
+    # Apply database migrations, then start the API with auto-reload.
+    command: >
+      sh -c "alembic upgrade head &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health', timeout=3)"
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+
+  worker:
+    <<: *backend-base
+    # "default" queue: emails, workflow steps. "ai" queue: AI tasks.
+    command: >
+      celery -A app.workers.celery_app worker
+      --queues default,ai --concurrency 2 --loglevel INFO
+      --hostname relay-worker@%h
+
+  beat:
+    <<: *backend-base
+    command: >
+      celery -A app.workers.celery_app beat
+      --loglevel INFO --schedule /tmp/celerybeat-schedule
+
+volumes:
+  pgdata:

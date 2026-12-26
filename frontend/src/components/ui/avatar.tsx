@@ -1,0 +1,68 @@
+import { cn, initials } from "@/lib/utils";
+
+/** Initials avatars with the soft colour pairs from the board. */
+const PALETTE = [
+  "bg-[#dbeafe] text-[#1e40af]",
+  "bg-[#ede9fe] text-[#5b21b6]",
+  "bg-[#ccfbf1] text-[#115e59]",
+  "bg-[#fef3c7] text-[#92400e]",
+  "bg-[#fce7f3] text-[#9d174d]",
+  "bg-[#e0e7ff] text-[#3730a3]",
+];
+
+const SIZES = {
+  xs: "size-6 text-[10px]",
+  sm: "size-7 text-[11px]",
+  md: "size-8 text-label",
+  lg: "size-10 text-card-title",
+} as const;
+
+function colourFor(name: string): string {
+  let hash = 0;
+  for (const char of name) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  return PALETTE[hash % PALETTE.length]!;
+}
+
+export function Avatar({
+  name,
+  size = "md",
+  className,
+}: {
+  name: string;
+  size?: keyof typeof SIZES;
+  className?: string;
+}) {
+  return (
+    <span
+      role="img"
+      aria-label={name}
+      className={cn(
+        "inline-flex shrink-0 items-center justify-center rounded-full font-semibold",
+        SIZES[size],
+        colourFor(name),
+        className,
+      )}
+    >
+      {initials(name)}
+    </span>
+  );
+}
+
+export function AvatarStack({ names, max = 4 }: { names: string[]; max?: number }) {
+  const shown = names.slice(0, max);
+  const extra = names.length - shown.length;
+  return (
+    <div className="flex">
+      {shown.map((name, index) => (
+        <span key={name} className={cn("flex rounded-full border-2 border-white", index > 0 && "-ml-2")}>
+          <Avatar name={name} size="sm" />
+        </span>
+      ))}
+      {extra > 0 ? (
+        <span className="-ml-2 flex size-8 items-center justify-center rounded-full border-2 border-white bg-subtle text-[11px] font-semibold text-ink-secondary">
+          +{extra}
+        </span>
+      ) : null}
+    </div>
+  );
+}

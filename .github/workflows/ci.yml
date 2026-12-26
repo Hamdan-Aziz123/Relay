@@ -1,0 +1,83 @@
+# Continuous Integration: GitHub runs these checks on every push and pull
+# request, on a clean Linux machine. Free for public repositories.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend (lint, types, security, tests)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: relay
+          POSTGRES_PASSWORD: relay
+          POSTGRES_DB: relay
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U relay" --health-interval 5s
+          --health-timeout 3s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s
+          --health-timeout 3s --health-retries 10
+    env:
+      APP_ENV: test
+      # Database tests must run in CI (locally they are skipped if PostgreSQL is off).
+      REQUIRE_DB: "1"
+      DATABASE_URL: postgresql+psycopg://relay:relay@localhost:5432/relay
+      REDIS_URL: redis://localhost:6379/0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Install Python 3.12 and dependencies
+        run: uv sync
+      - name: Lint (Ruff)
+        run: uv run ruff check . && uv run ruff format --check .
+      - name: Type check (mypy)
+        run: uv run mypy app
+      - name: Security lint (Bandit)
+        run: uv run bandit -c pyproject.toml -r app
+      - name: Migrations apply from scratch
+        run: uv run alembic upgrade head && uv run alembic downgrade base && uv run alembic upgrade head
+      - name: Unit tests
+        run: uv run pytest
+
+  frontend:
+    name: Frontend (lint, types, tests, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install packages
+        run: if [ -f package-lock.json ]; then npm ci; else npm install; fi
+      - name: Lint (ESLint)
+        run: npm run lint
+      - name: Unit tests (Vitest)
+        run: npm test
+      - name: Production build (also creates Next.js type files)
+        run: npm run build
+      - name: Type check (tsc)
+        run: npm run typecheck

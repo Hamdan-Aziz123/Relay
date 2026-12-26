@@ -1,0 +1,120 @@
+# Relay — Security
+
+How Relay protects accounts and keeps each organization's data separate.
+Written for learning: each section says **what**, **why** and **where in the code**.
+
+_Last updated: Phase 2 (23 Dec 2026)_
+
+## 1. Authentication (who are you?)
+
+| Topic | How Relay does it | Code |
+|---|---|---|
+| Passwords | Stored only as **Argon2id** hashes (slow, salted, one-way). We can check a password but never read it back. | `backend/app/core/security.py` |
+| Password policy | ≥ 12 characters, a number, a symbol, not your email (Signup board). Checked on the server; the browser shows the same rules live. | `security.password_problems`, `frontend/src/lib/password-policy.ts` |
+| Unknown email vs wrong password | Same message, same timing (a dummy hash is checked when the email is unknown), so the login form can't be used to discover accounts. | `auth_service.login` |
+| Brute force | 5 failed attempts per email + IP → locked for 15 minutes (Redis counter). | `core/rate_limit.py` |
+| Sessions (decision **D1**) | After sign-in the browser gets a cookie with a random 256-bit token. The database stores only its **SHA-256 hash**. | `auth_service.create_session` |
+| Cookie flags | `HttpOnly` (JavaScript can't read it), `SameSite=Lax`, `Secure` when `SESSION_COOKIE_SECURE=true` (required in production). | `api/deps.set_session_cookie` |
+| Expiry | Normal: 12 h idle, 7 days max. "Remember me": 30 days. | `auth_service.resolve_session` |
+| Sign out | Deletes the session row, so the cookie stops working immediately. | `POST /auth/logout` |
+| Password change | Signs out every *other* device. | `auth_service.change_password` |
+| Password reset | Emailed link (Mailpit locally) with a one-time token, valid 60 min. Same answer whether the email exists or not. Using it signs out every device. | `auth_service.request_password_reset / reset_password` |
+| Invitations | Emailed link with a one-time token (hash stored), valid 7 days. "Resend" creates a new token; the old link stops working. | `team_service` |
+
+**Why server-side sessions instead of JWT?** A session can be ended instantly
+(sign out, deactivate a member, "sign out that device"). A JWT stays valid
+until it expires unless you build a revocation list, which is a session table
+again.
+
+## 2. CSRF (cross-site request forgery)
+
+Because the browser sends the session cookie automatically, a malicious website
+could try to make your browser POST to Relay. Two layers stop that:
+
+1. `SameSite=Lax` cookies are not sent with cross-site POSTs.
+2. **Double-submit token**: every POST/PUT/PATCH/DELETE must carry an
+   `X-CSRF-Token` header equal to the `relay_csrf` cookie. Other sites can't
+   read Relay's cookies, so they can't build that header. The frontend's
+   `services/api.ts` adds it automatically.
+
+Exempt: `/api/v1/public/*` (the website inquiry form in Phase 3, which has no
+session and uses rate limits instead). Code: `backend/app/main.py`.
+
+## 3. Authorization (what may you do?)
+
+* **Role-based access control (RBAC).** Each membership has one role: Owner,
+  Admin, Sales Manager or Sales Agent (decision **D2**: these four are fixed in
+  code; custom roles come in Phase 9).
+* **One permission table**: `backend/app/core/permissions.py`. Routes never
+  check role names; they ask for a permission: `Depends(require("team.manage"))`.
+* **Scopes**: some permissions are `"assigned"` for Sales Agents (only leads
+  assigned to them, from Phase 3).
+* **Sales Manager sees the whole organization** (decision **D3**).
+* The **Owner** can't be demoted or deactivated by anyone; nobody can change
+  their own role or status.
+* The frontend hides what you can't do, but **every request is checked again
+  on the server**. Hiding is for convenience, not security.
+
+## 4. Multi-tenancy (keeping companies apart)
+
+All organizations share one database. Two independent layers keep them apart:
+
+1. **Application layer.** The active organization comes from your session,
+   never from the request body. Every service filters by `organization_id`.
+   IDs belonging to another organization answer **404**, not 403, so they
+   don't even confirm the record exists.
+2. **Database layer: PostgreSQL row-level security (RLS).**
+   * The API connects and then runs `SET ROLE relay_app`. That role can read and
+     write rows but has `NOBYPASSRLS` and can't change tables. (Superusers and
+     table owners skip RLS, which is why the API must not use them.)
+   * Before each transaction the API sets `app.current_org` (see
+     `core/database.py` and `core/tenancy.py`).
+   * Each tenant table has the policy
+     `organization_id = app_current_org()`, so a query that forgot its
+     `WHERE organization_id = …` still returns nothing from other companies,
+     and inserting a row for another company is refused.
+   * `system_context()` turns the check off for a few deliberate lookups that
+     happen before an organization is known (an invitation token). Those
+     functions filter by hand.
+   * `relay_app` may not modify system roles or delete audit entries.
+
+Tables with RLS in Phase 2: `invitations`, `audit_logs`. Every tenant table
+added later (leads, inquiries, …) gets the same policy in its migration.
+
+Tests: `backend/tests/test_tenancy.py` checks both layers (API and raw SQL as
+`relay_app`).
+
+## 5. Audit log
+
+Important changes are recorded in `audit_logs` (who, what, when, from which IP):
+organization created/updated, sign-in, password changed, invitations
+created/resent/revoked/accepted, role changes, deactivation/reactivation. The
+app role can only insert rows, never edit or delete them. A viewer comes in
+Phase 9.
+
+## 6. Email safety
+
+* Locally every email goes to **Mailpit** (http://localhost:8025); nothing
+  leaves your Mac.
+* Relay refuses to use any SMTP server other than Mailpit/localhost unless
+  `ALLOW_EXTERNAL_SMTP=true` is set on purpose (`integrations/email/smtp.py`).
+* AI-written customer emails (Phase 6) will additionally need human approval.
+
+## 7. Secrets and logs
+
+* `.env` is git-ignored; `.env.example` holds safe local defaults only.
+* Logs never contain passwords, tokens, or message bodies. Sign-in failures are
+  logged without the email address.
+* Errors returned to the browser never include stack traces or SQL; they carry
+  a request ID to find the server log line.
+
+## 8. Known limits (honest list)
+
+* Email addresses aren't verified at sign-up yet (invited users are verified by
+  the link they used). Planned with Phase 9 settings.
+* No two-factor authentication (out of scope for v1).
+* The login lockout is per email + IP. A distributed attack from many IPs is
+  slowed by Argon2 but not blocked.
+* `X-Forwarded-For` is trusted (`TRUST_PROXY_HEADERS=true`) because the API is
+  only reachable through Next.js on your Mac. Turn it off if the API is ever
+  exposed directly.

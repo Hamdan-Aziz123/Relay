@@ -1,0 +1,26 @@
+"""Collects every route module into one router mounted at /api/v1."""
+
+from fastapi import APIRouter
+
+from app.api.routes import (
+    auth,
+    health,
+    invitations,
+    leads,
+    organizations,
+    pipeline,
+    public,
+    roles,
+    team,
+)
+
+api_router = APIRouter()
+api_router.include_router(health.router)
+api_router.include_router(auth.router)
+api_router.include_router(organizations.router)
+api_router.include_router(team.router)
+api_router.include_router(roles.router)
+api_router.include_router(invitations.router)
+api_router.include_router(leads.router)
+api_router.include_router(public.router)
+api_router.include_router(pipeline.router)

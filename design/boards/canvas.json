@@ -1,0 +1,361 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-21T10:00:00Z"
+ },
+ "title": "Relay \u2014 AI Sales & Customer Engagement Platform",
+ "launch": {
+  "view": "canvas",
+  "page": "crm"
+ },
+ "pages": [
+  {
+   "id": "foundation",
+   "name": "1 \u00b7 Foundation"
+  },
+  {
+   "id": "auth",
+   "name": "2 \u00b7 Auth & public form"
+  },
+  {
+   "id": "crm",
+   "name": "3 \u00b7 Dashboard & CRM"
+  },
+  {
+   "id": "comms",
+   "name": "4 \u00b7 Inbox & calendar"
+  },
+  {
+   "id": "auto",
+   "name": "5 \u00b7 Automations"
+  },
+  {
+   "id": "ai",
+   "name": "6 \u00b7 AI Agent"
+  },
+  {
+   "id": "settings",
+   "name": "7 \u00b7 Settings"
+  },
+  {
+   "id": "states",
+   "name": "8 \u00b7 Modals & states"
+  },
+  {
+   "id": "resp",
+   "name": "9 \u00b7 Responsive"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 3690,
+   "title": "Design system",
+   "page": "foundation",
+   "expand": "fill"
+  },
+  "Shell.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 2000,
+   "title": "App shell & navigation",
+   "page": "foundation",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Login.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Login",
+   "page": "auth",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Signup.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "title": "Signup",
+   "page": "auth",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "InquiryForm.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 1040,
+   "title": "Public inquiry form",
+   "page": "auth",
+   "expand": "fill"
+  },
+  "Dashboard.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1740,
+   "title": "Overview dashboard",
+   "page": "crm",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Pipeline.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "title": "CRM pipeline",
+   "page": "crm",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Leads.dc.html": {
+   "x": 0,
+   "y": 1860,
+   "w": 1440,
+   "h": 1060,
+   "title": "Leads",
+   "page": "crm",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "LeadDetail.dc.html": {
+   "x": 1520,
+   "y": 1860,
+   "w": 1440,
+   "h": 1500,
+   "title": "Lead details",
+   "page": "crm",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Inbox.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 960,
+   "title": "Unified inbox",
+   "page": "comms",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Conversation.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1240,
+   "title": "Conversation details",
+   "page": "comms",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Calendar.dc.html": {
+   "x": 0,
+   "y": 1360,
+   "w": 1440,
+   "h": 1000,
+   "title": "Calendar",
+   "page": "comms",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Meeting.dc.html": {
+   "x": 1520,
+   "y": 1360,
+   "w": 1440,
+   "h": 1000,
+   "title": "Meeting details & create",
+   "page": "comms",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Automations.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1080,
+   "title": "Automations",
+   "page": "auto",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Builder.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 980,
+   "title": "Workflow builder",
+   "page": "auto",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "WorkflowRun.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 1300,
+   "title": "Workflow execution",
+   "page": "auto",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "AIAgent.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 2300,
+   "title": "AI Agent configuration",
+   "page": "ai",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Settings.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Settings overview",
+   "page": "settings",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Organization.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1180,
+   "title": "Organization settings",
+   "page": "settings",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Team.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "title": "Team management",
+   "page": "settings",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Roles.dc.html": {
+   "x": 0,
+   "y": 1300,
+   "w": 1440,
+   "h": 1330,
+   "title": "Roles & permissions",
+   "page": "settings",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Integrations.dc.html": {
+   "x": 1520,
+   "y": 1300,
+   "w": 1440,
+   "h": 1180,
+   "title": "Integrations",
+   "page": "settings",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Profile.dc.html": {
+   "x": 3040,
+   "y": 1300,
+   "w": 1440,
+   "h": 1600,
+   "title": "User profile",
+   "page": "settings",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Overlays.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1600,
+   "h": 3200,
+   "title": "Modals & drawers",
+   "page": "states"
+  },
+  "States.dc.html": {
+   "x": 1680,
+   "y": 0,
+   "w": 1600,
+   "h": 1900,
+   "title": "Empty, loading & error states",
+   "page": "states"
+  },
+  "AIStates.dc.html": {
+   "x": 0,
+   "y": 3320,
+   "w": 1600,
+   "h": 1560,
+   "title": "AI drafting & pipeline drag states",
+   "page": "states"
+  },
+  "BuilderStates.dc.html": {
+   "x": 1680,
+   "y": 3320,
+   "w": 1600,
+   "h": 1500,
+   "title": "Workflow builder states",
+   "page": "states"
+  },
+  "Tablet.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1700,
+   "h": 1250,
+   "title": "Tablet 768 layouts",
+   "page": "resp"
+  },
+  "Mobile.dc.html": {
+   "x": 1780,
+   "y": 0,
+   "w": 3100,
+   "h": 1060,
+   "title": "Mobile 390 layouts",
+   "page": "resp"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Shell.dc.html",
+  "Login.dc.html",
+  "Signup.dc.html",
+  "InquiryForm.dc.html",
+  "Dashboard.dc.html",
+  "Pipeline.dc.html",
+  "Leads.dc.html",
+  "LeadDetail.dc.html",
+  "Inbox.dc.html",
+  "Conversation.dc.html",
+  "Calendar.dc.html",
+  "Meeting.dc.html",
+  "Automations.dc.html",
+  "Builder.dc.html",
+  "WorkflowRun.dc.html",
+  "AIAgent.dc.html",
+  "Settings.dc.html",
+  "Organization.dc.html",
+  "Team.dc.html",
+  "Roles.dc.html",
+  "Integrations.dc.html",
+  "Profile.dc.html",
+  "Overlays.dc.html",
+  "States.dc.html",
+  "AIStates.dc.html",
+  "BuilderStates.dc.html",
+  "Tablet.dc.html",
+  "Mobile.dc.html"
+ ],
+ "notes": {},
+ "designSystems": []
+}
