@@ -141,6 +141,19 @@ Meaning: for the same host, two active meetings (including the buffer) may not
 overlap. It needs the `btree_gist` extension (created by migration 0007). Even if
 two people click "Schedule" at the same moment, only one row gets in.
 
+## Phase 8 tables (automations)
+
+| Table | What it stores |
+|---|---|
+| `workflows` | Name, status (draft / active / paused), the builder's `draft_definition`, `revision` (safe autosave), `current_version_id` |
+| `workflow_versions` | Frozen definition per activation (v1, v2 …). Append-only for the app |
+| `workflow_runs` | One run for one lead: copied definition (version pinning), trigger, status, error summary, `is_test`. **UNIQUE (workflow, lead, trigger_key) NULLS NOT DISTINCT**: one event starts a workflow once |
+| `workflow_step_runs` | One row per node reached: status, attempt / max_attempts, `run_at` (next check), input / output / state JSON, error code + message, technical details, attempt history. **UNIQUE (run_id, node_id)** and a unique idempotency key |
+| `assignment_groups` | Saved member lists for round-robin assignment |
+
+`organizations.dev_flags` (JSON) holds development-only switches such as
+`simulate_email_outage`; the server ignores them in production.
+
 ## Database roles
 
 | Role | Used by | Can |

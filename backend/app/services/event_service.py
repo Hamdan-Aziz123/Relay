@@ -3,7 +3,7 @@
 Events ("lead.created", "inquiry.received", ...) are written in the same
 transaction as the change they describe, so an event exists if and only if the
 change was saved. The dispatcher (ai_task_service.dispatch_events) turns them
-into work: AI qualification now, automation runs in Phase 8. The full list is
+into work: AI qualification and automation runs (Phase 8). The full list is
 in the implementation plan, Part 6.8.
 
 Notifications are shown in the bell menu from Phase 9; they are recorded now so
@@ -27,6 +27,10 @@ IMMEDIATE_EVENTS = frozenset({"lead.created"})
 
 
 def emit(db: Session, organization_id: uuid.UUID, event_type: str, payload: dict[str, Any]) -> None:
+    origin = db.info.get("workflow_origin")
+    if origin:
+        # Written by a workflow step: remember which one, so it can't trigger itself (Phase 8).
+        payload = {**payload, "_origin": origin}
     db.add(Event(organization_id=organization_id, type=event_type, payload=payload))
     if event_type in IMMEDIATE_EVENTS and not db.info.get("dispatch_queued"):
         db.info["dispatch_queued"] = True

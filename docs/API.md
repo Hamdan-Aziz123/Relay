@@ -114,3 +114,24 @@ Agents see and manage meetings they host or for leads they own; managers see all
 | `GET /meetings/{id}.ics` | meetings.view | One meeting as .ics |
 | `PATCH /meetings/{id}` | meetings.manage | Reschedule / confirm / complete. Send `sequence`; stale → 409 |
 | `POST /meetings/{id}/cancel` | meetings.manage | Reason required |
+
+## Automations (Phase 8)
+
+| Endpoint | Permission | Notes |
+|---|---|---|
+| `GET /workflows/stats` | workflows.view_runs | Active, runs today, success rate (7 d), failed, waiting |
+| `GET /workflows?tab=all\|active\|draft\|paused\|failed` | workflows.view_runs | List with 7-day run numbers |
+| `POST /workflows` | workflows.manage | `{name?}` or `{template_key}` → draft |
+| `GET /workflows/{id}` | workflows.view_runs | Draft definition, revision, issues, versions |
+| `PATCH /workflows/{id}` | workflows.manage | `{revision, name?, description?, definition?}`; stale revision → 409 `WORKFLOW_CHANGED` |
+| `POST /workflows/{id}/activate` | workflows.manage | 422 `WORKFLOW_INVALID` while errors exist; creates a new version when the draft changed |
+| `POST /workflows/{id}/deactivate` · `/duplicate` | workflows.manage | |
+| `DELETE /workflows/{id}` | workflows.manage | 409 while active |
+| `POST /workflows/{id}/test` | workflows.manage | `{lead_id}` → dry run (RunDetail) |
+| `GET /workflows/node-types` · `GET /workflow-templates` | workflows.view_runs | Builder catalogue |
+| `GET /workflow-runs?workflow_id&status&lead_id&include_tests&page` | workflows.view_runs | 25 per page |
+| `GET /workflow-runs/{id}` | workflows.view_runs | Steps, previous runs; technical details for admins only |
+| `POST /workflow-runs/{id}/retry` · `/cancel` | workflows.retry | Retry only failed runs |
+| `POST /workflow-runs/{id}/steps/{step}/decision` | workflows.view_runs + approver role | `{decision: approved\|rejected, comment}`; a draft approval sends the email |
+| `GET/POST /assignment-groups`, `PUT/DELETE /assignment-groups/{id}` | view / workflows.manage | Round-robin groups |
+| `GET/PATCH /integrations/dev-flags` | integrations.manage / org.settings | Development only |

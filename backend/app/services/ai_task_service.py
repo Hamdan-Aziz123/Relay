@@ -129,10 +129,23 @@ def dispatch_events(db: Session, limit: int = 50) -> int:
                 _on_lead_created(db, event)
             elif event.type == "message.received":
                 _on_message_received(db, event)
+            _start_workflows(db, event)
             event.dispatched_at = datetime.now(UTC)
             handled += 1
         db.commit()
     return handled
+
+
+def _start_workflows(db: Session, event: Event) -> None:
+    """Phase 8: start the active workflows whose trigger matches this event."""
+    from app.workflows import engine  # lazy: the engine imports this module's services
+
+    try:
+        with db.begin_nested():
+            engine.on_event(db, event)
+    except Exception:
+        # One broken workflow must not block the outbox; the error is logged.
+        logger.exception("Starting workflows for event %s failed", event.id)
 
 
 def _on_lead_created(db: Session, event: Event) -> None:

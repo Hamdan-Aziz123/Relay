@@ -518,6 +518,13 @@ def _start_send(db: Session, draft: EmailDraft) -> None:
     run_after_commit(db, lambda: queue.enqueue_outbound(outbound_id))
 
 
+def simulate_outage(organization: Organization) -> bool:
+    """Development-only switch used to practise the failure → retry demo (Phase 8)."""
+    return get_settings().app_env != "production" and bool(
+        (organization.dev_flags or {}).get("simulate_email_outage")
+    )
+
+
 def deliver_outbound(outbound_id: object, sender: EmailSender | None = None) -> str:
     """Worker job: send one approved email exactly once. Returns the new status or "retry"."""
     outbound_uuid = uuid.UUID(str(outbound_id))
@@ -583,6 +590,8 @@ def deliver_outbound(outbound_id: object, sender: EmailSender | None = None) -> 
             headers=headers,
         )
         try:
+            if simulate_outage(organization):
+                raise TimeoutError("Simulated email outage (Settings → Integrations)")
             (sender or get_sender()).send(message)
         except (smtplib.SMTPException, OSError) as exc:
             outbound.last_error = f"{exc.__class__.__name__}: could not reach the mail server"

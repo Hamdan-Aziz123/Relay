@@ -187,3 +187,16 @@ can never send twice.
   templates, not AI, and go out after the database commit through the email
   adapter (Mailpit in development).
 - **.ics** files are built by hand (RFC 5545) in `integrations/calendar/ics.py`.
+
+## 11. Workflow engine (Phase 8)
+
+Outbox events → dispatcher → `engine.on_event` → runs and steps in PostgreSQL →
+Celery `workflows.execute_step` jobs on the default queue. Celery Beat adds
+`workflows.tick` (every 15 s: due retries, waits, lost jobs) and
+`workflows.run_schedules` (every minute). Each step runs in one transaction with
+a row lock, so jobs may be delivered twice without harm. Full details:
+[WORKFLOW_ENGINE.md](WORKFLOW_ENGINE.md).
+
+Decision recorded: the builder canvas is plain HTML + SVG instead of React Flow.
+It needs no new dependency (nothing to install on your Mac), and the graphs here
+are small (≤ 40 steps). React Flow can replace it later if zoom/minimap are needed.

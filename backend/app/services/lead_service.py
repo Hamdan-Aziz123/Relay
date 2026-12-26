@@ -600,6 +600,12 @@ def update_lead(db: Session, member: MemberContext, lead_id: uuid.UUID, body: Le
             ),
             actor_membership_id=member.membership.id,
         )
+        event_service.emit(
+            db,
+            member.organization.id,
+            "lead.priority_changed",
+            {"lead_id": str(lead.id), "from": old, "to": data["priority"]},
+        )
     if "next_follow_up_at" in data and data["next_follow_up_at"] != lead.next_follow_up_at:
         lead.next_follow_up_at = data["next_follow_up_at"]
         changed.append("next_follow_up_at")

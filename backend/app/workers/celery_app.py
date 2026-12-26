@@ -50,5 +50,8 @@ celery_app.conf.update(
         "dispatch-events": {"task": "events.dispatch", "schedule": 5.0},
         "sweep-stale-ai-tasks": {"task": "ai.sweep_stale", "schedule": 300.0},
         "send-meeting-reminders": {"task": "calendar.send_reminders", "schedule": 60.0},
+        # Phase 8: workflow steps that are due (retries, waits) and scheduled workflows.
+        "workflow-tick": {"task": "workflows.tick", "schedule": 15.0},
+        "workflow-schedules": {"task": "workflows.run_schedules", "schedule": 60.0},
     },
 )

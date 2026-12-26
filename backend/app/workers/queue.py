@@ -34,6 +34,12 @@ def enqueue_outbound(outbound_id: str) -> None:
         celery_app.send_task("email.send_outbound", args=[outbound_id], queue="default")
 
 
+def enqueue_workflow_step(step_id: str) -> None:
+    """One workflow step, on the default queue (Phase 8)."""
+    if _enabled():
+        celery_app.send_task("workflows.execute_step", args=[step_id], queue="default")
+
+
 def enqueue_event_dispatch() -> None:
     if _enabled():
         celery_app.send_task("events.dispatch", queue="default")

@@ -30,12 +30,20 @@ from app.models.identity import (
     UserSession,
 )
 from app.models.inbox import Approval, Conversation, EmailDraft, Message, OutboundEmail
+from app.models.workflows import (
+    AssignmentGroup,
+    Workflow,
+    WorkflowRun,
+    WorkflowStepRun,
+    WorkflowVersion,
+)
 
 __all__ = [
     "AIAgentConfig",
     "AITask",
     "Activity",
     "Approval",
+    "AssignmentGroup",
     "AuditLog",
     "CalendarSettings",
     "Conversation",
@@ -62,4 +70,8 @@ __all__ = [
     "Role",
     "User",
     "UserSession",
+    "Workflow",
+    "WorkflowRun",
+    "WorkflowStepRun",
+    "WorkflowVersion",
 ]

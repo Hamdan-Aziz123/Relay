@@ -113,3 +113,8 @@ def test_row_level_security_in_postgres(
                 with pytest.raises(DBAPIError, match="permission denied"):
                     connection.execute(text(statement))
                 savepoint.rollback()
+
+        # Give the pooled connection back as the owner again, so later tests
+        # (which empty the tables with this engine) aren't refused.
+        connection.execute(text("RESET ROLE"))
+        connection.commit()

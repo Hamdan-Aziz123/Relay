@@ -11,9 +11,10 @@ A user can belong to several organizations, with a different role in each.
 
 import uuid
 from datetime import datetime
+from typing import Any
 
 from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
@@ -38,6 +39,8 @@ class Organization(Base):
     seat_limit: Mapped[int] = mapped_column(Integer, nullable=False, default=10)
     # Phone numbers without a country code are read as this country (Phase 3).
     default_phone_region: Mapped[str] = mapped_column(String(2), nullable=False, default="PK")
+    # Development-only switches, e.g. {"simulate_email_outage": true} (Phase 8).
+    dev_flags: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, default=dict)
     created_at: Mapped[datetime] = created_at_column()
     updated_at: Mapped[datetime] = updated_at_column()
 

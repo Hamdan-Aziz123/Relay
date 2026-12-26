@@ -144,7 +144,7 @@ def _org_stage(db: Session, member: MemberContext, stage_id: uuid.UUID) -> Pipel
 
 def apply_stage_change(
     db: Session,
-    member: MemberContext,
+    member: MemberContext | None,
     lead: Lead,
     target: PipelineStage,
     *,
@@ -157,6 +157,7 @@ def apply_stage_change(
 
     Used by the board, the lead page (PATCH /leads/{id}) and bulk actions, so
     every way of moving a lead follows the same rules. The caller commits.
+    `member` is None when an automation moves the lead (Phase 8).
     """
     if target.pipeline_id != lead.pipeline_id:
         raise AppError(
@@ -210,8 +211,9 @@ def apply_stage_change(
         db,
         lead,
         activity_type="stage_changed",
-        summary=summary,
-        actor_membership_id=member.membership.id,
+        summary=summary if member else f"{summary} (automation)",
+        actor_type="user" if member else "system",
+        actor_membership_id=member.membership.id if member else None,
         details={
             "from": current.name,
             "to": target.name,
@@ -221,9 +223,15 @@ def apply_stage_change(
     )
     event_service.emit(
         db,
-        member.organization.id,
+        lead.organization_id,
         "lead.stage_changed",
-        {"lead_id": str(lead.id), "from": current.name, "to": target.name, "to_kind": target.kind},
+        {
+            "lead_id": str(lead.id),
+            "from": current.name,
+            "to": target.name,
+            "to_kind": target.kind,
+            "to_stage_id": str(target.id),
+        },
     )
     return current
 

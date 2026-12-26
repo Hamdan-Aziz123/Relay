@@ -668,7 +668,11 @@ def create(db: Session, member: MemberContext, body: MeetingCreate) -> Meeting:
         db,
         meeting.organization_id,
         "meeting.scheduled",
-        {"meeting_id": str(meeting.id), "lead_id": str(lead.id) if lead else None},
+        {
+            "meeting_id": str(meeting.id),
+            "lead_id": str(lead.id) if lead else None,
+            "type": meeting.type,
+        },
     )
     if host.id != member.membership.id:
         event_service.notify(

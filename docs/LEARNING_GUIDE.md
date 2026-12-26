@@ -263,3 +263,29 @@ meanwhile, you get 409 instead of silently overwriting.
 
 **.ics files.** A plain-text calendar format every calendar app understands.
 Open one in macOS Calendar to import a meeting.
+
+## Phase 8 concepts
+
+**Workflow orchestration.** A workflow is data (JSON), not code. The engine
+reads the graph and decides what runs next. Changing an automation never needs a
+deploy.
+
+**Triggers, conditions, actions.** *When* (an event or a schedule), *if* (rules
+that branch Yes / No / Missing), *then* (steps that change something).
+
+**State machine.** A run moves running → waiting_for_approval → completed /
+failed / cancelled; a step moves pending → waiting → completed / failed. Only
+these moves are possible, so the screen always tells the truth.
+
+**Idempotency.** Doing something twice has the same effect as doing it once. Step
+rows are unique per run + node, and emails have a unique key per draft version,
+so retries and duplicate jobs are harmless.
+
+**Locks.** `FOR UPDATE SKIP LOCKED` lets many workers share one table of jobs:
+each row is taken by exactly one worker; the others skip it.
+
+**Retry policy with backoff.** Wait longer after each failure (30 s, 2 min,
+10 min) so a short outage fixes itself; only retry errors that can get better.
+
+**Version pinning.** A run keeps the definition it started with, so publishing
+v3 never confuses a run that began on v2.

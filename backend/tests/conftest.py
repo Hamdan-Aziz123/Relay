@@ -116,6 +116,8 @@ def _empty_all_tables(engine: Engine) -> None:
     from app.core.database import Base
 
     with engine.begin() as connection:
+        # A test may have switched a pooled owner connection to relay_app; undo it.
+        connection.execute(text("RESET ROLE"))
         for table in reversed(Base.metadata.sorted_tables):
             if table.name == "roles":
                 connection.execute(text("DELETE FROM roles WHERE organization_id IS NOT NULL"))

@@ -15,6 +15,7 @@ from app.api.routes import (
     public,
     roles,
     team,
+    workflows,
 )
 
 api_router = APIRouter()
@@ -30,3 +31,4 @@ api_router.include_router(pipeline.router)
 api_router.include_router(ai.router)
 api_router.include_router(inbox.router)
 api_router.include_router(calendar.router)
+api_router.include_router(workflows.router)
