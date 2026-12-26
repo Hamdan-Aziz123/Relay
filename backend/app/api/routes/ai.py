@@ -1,7 +1,7 @@
 """AI qualification and AI Agent settings (Phase 5)."""
 
 import uuid
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Query, status
 
@@ -52,8 +52,12 @@ def list_tasks(
     db: DbSession,
     entity_id: uuid.UUID | None = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 25,
+    task_type: Annotated[
+        Literal["qualification", "draft", "summary", "sentiment"] | None, Query(alias="type")
+    ] = None,
+    status: Literal["queued", "running", "succeeded", "needs_review", "failed"] | None = None,
 ) -> list[AITaskOut]:
-    return qualification_service.list_tasks(db, member, entity_id, limit)
+    return qualification_service.list_tasks(db, member, entity_id, limit, task_type, status)
 
 
 @router.get("/ai-agent/config", response_model=AIAgentConfigOut)

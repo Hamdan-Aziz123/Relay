@@ -47,6 +47,8 @@ function isErrorEnvelope(value: unknown): value is { error: ApiErrorBody } {
 export interface RequestOptions extends Omit<RequestInit, "body"> {
   /** Plain object, sent as JSON. */
   json?: unknown;
+  /** A file sent as the raw request body (image uploads, Phase 9). */
+  file?: Blob;
   /**
    * Status codes that still carry a valid JSON body to return instead of
    * throwing (e.g. the health report returns 503 with a full report).
@@ -95,7 +97,7 @@ async function send(
   options: Omit<RequestOptions, "acceptStatuses">,
   csrf: string | null,
 ): Promise<Response> {
-  const { json, headers, ...init } = options;
+  const { json, file, headers, ...init } = options;
   try {
     return await fetch(`${API_BASE}${path}`, {
       credentials: "same-origin",
@@ -103,10 +105,11 @@ async function send(
       headers: {
         Accept: "application/json",
         ...(json !== undefined ? { "Content-Type": "application/json" } : {}),
+        ...(file ? { "Content-Type": file.type || "application/octet-stream" } : {}),
         ...(csrf ? { "X-CSRF-Token": csrf } : {}),
         ...headers,
       },
-      body: json !== undefined ? JSON.stringify(json) : undefined,
+      body: json !== undefined ? JSON.stringify(json) : file,
     });
   } catch {
     // The browser could not reach the Next.js server at all.

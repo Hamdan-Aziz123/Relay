@@ -37,6 +37,7 @@ from app.core.context import MemberContext
 from app.core.errors import AppError
 from app.core.queries import escape_like
 from app.models import Lead, Pipeline, PipelineStage
+from app.models._types import utcnow
 from app.schemas.leads import MemberRef, PipelineOut, StageOut
 from app.schemas.pipeline import (
     LOST_REASONS,
@@ -198,6 +199,7 @@ def apply_stage_change(
 
     lead.stage_id = target.id
     lead.stage = target
+    lead.closed_at = utcnow() if target.is_terminal else None  # dashboard: won / lost when
     lead.version += 1
     lead.position = position if position is not None else top_position()
 

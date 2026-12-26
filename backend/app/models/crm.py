@@ -137,6 +137,7 @@ class Lead(Base):
     last_activity_at: Mapped[datetime] = created_at_column()
     last_activity_summary: Mapped[str | None] = mapped_column(Text)
     last_contacted_at: Mapped[datetime | None] = mapped_column()
+    closed_at: Mapped[datetime | None] = mapped_column()  # won or lost (Phase 9)
     created_at: Mapped[datetime] = created_at_column()
     updated_at: Mapped[datetime] = updated_at_column()
 

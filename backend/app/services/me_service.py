@@ -2,7 +2,7 @@
 
 from sqlalchemy.orm import Session
 
-from app.core.permissions import permissions_for
+from app.core.permissions import permissions_for_role
 from app.models import OrganizationMembership, UserSession
 from app.schemas.auth import MeResponse, OrganizationChoice, RoleRef, SessionInfo, UserOut
 from app.schemas.organization import OrganizationOut
@@ -22,6 +22,7 @@ def build_me(
             full_name=user.full_name,
             timezone=user.timezone,
             email_signature=user.email_signature,
+            avatar_url=user.avatar_path,
         ),
         organization=(
             OrganizationOut.model_validate(membership.organization, from_attributes=True)
@@ -30,7 +31,7 @@ def build_me(
         ),
         role=RoleRef(key=membership.role.key, name=membership.role.name) if membership else None,
         membership_id=membership.id if membership else None,
-        permissions=permissions_for(membership.role.key) if membership else {},
+        permissions=permissions_for_role(membership.role) if membership else {},
         organizations=[
             OrganizationChoice(
                 id=m.organization_id,

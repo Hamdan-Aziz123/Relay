@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -9,13 +9,13 @@ import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/form-controls";
 import { Dialog, DialogClose, DialogContent } from "@/components/ui/overlays";
 import { cn } from "@/lib/utils";
-import { inviteMember, type AssignableRole } from "@/services/team";
+import { assignableRoles, getRoles, inviteMember, type AssignableRole } from "@/services/team";
 
-export const ROLE_OPTIONS: { key: AssignableRole; name: string; description: string }[] = [
-  { key: "admin", name: "Admin", description: "Settings, team, integrations and all data" },
-  { key: "sales_manager", name: "Sales Manager", description: "Assign leads, approve emails, see whole pipeline" },
-  { key: "sales_agent", name: "Sales Agent", description: "Work on assigned leads and draft replies" },
-];
+/** Role choices for invitations and role changes: the 3 system roles plus custom roles. */
+export function useRoleOptions() {
+  const roles = useQuery({ queryKey: ["roles"], queryFn: getRoles, staleTime: 60_000 });
+  return assignableRoles(roles.data);
+}
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -26,6 +26,7 @@ export function InviteMemberDialog({ open, onOpenChange }: { open: boolean; onOp
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<AssignableRole>("sales_agent");
   const [message, setMessage] = useState("");
+  const roleOptions = useRoleOptions();
   const [touched, setTouched] = useState(false);
 
   const mutation = useMutation({
@@ -78,7 +79,7 @@ export function InviteMemberDialog({ open, onOpenChange }: { open: boolean; onOp
           <fieldset>
             <legend className="mb-1.5 text-table font-medium text-ink-label">Role</legend>
             <div className="flex flex-col gap-2" role="radiogroup" aria-label="Role">
-              {ROLE_OPTIONS.map((option) => (
+              {roleOptions.map((option) => (
                 <label
                   key={option.key}
                   className={cn(

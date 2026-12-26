@@ -6,7 +6,7 @@ from functools import lru_cache
 from typing import Annotated, Literal
 from zoneinfo import available_timezones
 
-from pydantic import BaseModel, StringConstraints, field_validator
+from pydantic import BaseModel, Field, StringConstraints, field_validator
 
 from app.schemas.common import Name
 
@@ -47,6 +47,7 @@ class OrganizationOut(BaseModel):
     date_format: str
     language: str
     seat_limit: int
+    logo_url: str | None = Field(default=None, validation_alias="logo_path")
     created_at: datetime
 
 
@@ -76,3 +77,25 @@ class OrganizationUpdate(BaseModel):
         if value and not value.lower().startswith(("http://", "https://")):
             raise ValueError("Start the website with https://")
         return value or None
+
+
+class DeleteOrganizationRequest(BaseModel):
+    confirm_name: Annotated[str, StringConstraints(max_length=200)]
+
+
+class AuditEntry(BaseModel):
+    id: uuid.UUID
+    action: str
+    entity_type: str
+    entity_id: uuid.UUID | None
+    actor_name: str | None
+    actor_email: str | None
+    details: dict[str, object]
+    ip_address: str | None
+    created_at: datetime
+
+
+class AuditPage(BaseModel):
+    items: list[AuditEntry]
+    total: int
+    actions: list[str]

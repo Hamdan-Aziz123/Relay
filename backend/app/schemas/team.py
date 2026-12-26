@@ -55,15 +55,19 @@ class DirectoryMember(BaseModel):
     role: RoleRef
 
 
+RoleKey = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{1,59}$")]
+
+
 class MemberUpdate(BaseModel):
-    role_key: Literal["admin", "sales_manager", "sales_agent"] | None = None
+    # A system role (admin, sales_manager, sales_agent) or a custom role key (Phase 9).
+    role_key: RoleKey | None = None
     status: Literal["active", "deactivated"] | None = None
 
 
 class InviteRequest(BaseModel):
     email: EmailStr
     full_name: Name | None = None
-    role_key: Literal["admin", "sales_manager", "sales_agent"]
+    role_key: RoleKey
     message: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)] | None = None
 
 

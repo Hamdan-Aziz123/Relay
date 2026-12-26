@@ -6,8 +6,8 @@ change was saved. The dispatcher (ai_task_service.dispatch_events) turns them
 into work: AI qualification and automation runs (Phase 8). The full list is
 in the implementation plan, Part 6.8.
 
-Notifications are shown in the bell menu from Phase 9; they are recorded now so
-nothing is lost.
+Notifications are shown in the bell menu (Phase 9). Each person can mute
+categories in Profile → Notifications; muted notifications are not created.
 """
 
 import uuid
@@ -17,7 +17,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.database import run_after_commit
-from app.core.permissions import permissions_for
+from app.core.permissions import permissions_for_role
 from app.models import Event, Notification, OrganizationMembership
 from app.workers import queue
 
@@ -42,6 +42,38 @@ def emit(db: Session, organization_id: uuid.UUID, event_type: str, payload: dict
         run_after_commit(db, _send)
 
 
+# Notification type → category (Profile preferences and the bell menu tabs).
+CATEGORIES: dict[str, str] = {
+    "draft.submitted": "approvals",
+    "draft.rejected": "approvals",
+    "workflow.approval": "approvals",
+    "workflow.approval_overdue": "approvals",
+    "email.failed": "failures",
+    "workflow.run_failed": "failures",
+    "lead.assigned": "assignments",
+    "lead.inquiry_received": "leads",
+    "lead.needs_review": "leads",
+    "lead.possible_duplicate": "leads",
+    "message.received": "leads",
+    "email.sent": "leads",
+    "meeting.scheduled": "meetings",
+    "meeting.reminder": "meetings",
+    "workflow.notify": "automation",
+}
+MUTABLE_CATEGORIES = ("assignments", "leads", "meetings", "automation", "approvals", "failures")
+
+
+def category_of(notification_type: str) -> str:
+    if notification_type.startswith("mention"):
+        return "mentions"
+    return CATEGORIES.get(notification_type, "other")
+
+
+def is_muted(member: OrganizationMembership | None, notification_type: str) -> bool:
+    muted = (member.notification_prefs or {}).get("muted", []) if member else []
+    return category_of(notification_type) in muted
+
+
 def notify(
     db: Session,
     *,
@@ -52,6 +84,8 @@ def notify(
     body: str | None = None,
     link: str | None = None,
 ) -> None:
+    if is_muted(db.get(OrganizationMembership, recipient_membership_id), notification_type):
+        return
     db.add(
         Notification(
             organization_id=organization_id,
@@ -85,7 +119,7 @@ def notify_permission_holders(
     for member in members:
         if member.id == exclude_membership_id:
             continue
-        if permissions_for(member.role.key).get(permission) == "all":
+        if permissions_for_role(member.role).get(permission) == "all":
             notify(
                 db,
                 organization_id=organization_id,

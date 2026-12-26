@@ -7,10 +7,10 @@ import { toast } from "sonner";
 
 import { PasswordChecklist } from "@/components/auth/password-checklist";
 import { PasswordInput } from "@/components/auth/password-input";
+import { AvatarUpload, NotificationPreferences } from "@/components/settings/profile-extras";
 import { SettingsPage } from "@/components/settings/settings-page";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { FormAlert, fieldError } from "@/components/shared/form-alert";
-import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Field, Input, NativeSelect } from "@/components/ui/form-controls";
@@ -22,15 +22,13 @@ import { allTimezones, timezoneLabel } from "@/lib/organization-options";
 import { passwordIsValid } from "@/lib/password-policy";
 import { changePassword, listSessions, revokeSession, updateProfile, type SessionRow } from "@/services/auth";
 
-/**
- * Profile board, Phase 2 parts: personal details, password, signed-in devices.
- * Photo upload and notification preferences come in Phase 9.
- */
+/** Profile board: details and photo, password, signed-in devices, notifications. */
 export default function ProfilePage() {
   return (
-    <SettingsPage title="Your profile" description="Personal details, password and signed-in devices.">
+    <SettingsPage title="Your profile" description="Personal details, password, signed-in devices and notifications.">
       <div className="flex max-w-3xl flex-col gap-5">
         <PersonalInformation />
+        <NotificationPreferences />
         <PasswordCard />
         <SessionsCard />
       </div>
@@ -83,10 +81,7 @@ function PersonalInformation() {
         }}
       >
         <FormAlert error={mutation.error} />
-        <div className="flex items-center gap-3">
-          <Avatar name={me.user.full_name} size="lg" />
-          <p className="text-table text-ink-muted">Profile photos arrive in a later phase.</p>
-        </div>
+        <AvatarUpload me={me} />
         <div className="grid gap-4 sm:grid-cols-2">
           <Field id="profile-name" label="Full name" required error={!form.full_name.trim() ? "Enter your name." : undefined}>
             {(props) => (

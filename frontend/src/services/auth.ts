@@ -22,6 +22,7 @@ export interface Organization {
   date_format: string;
   language: string;
   seat_limit: number;
+  logo_url?: string | null;
   created_at: string;
 }
 
@@ -35,7 +36,14 @@ export interface OrganizationChoice {
 }
 
 export interface Me {
-  user: { id: string; email: string; full_name: string; timezone: string; email_signature: string | null };
+  user: {
+    id: string;
+    email: string;
+    full_name: string;
+    timezone: string;
+    email_signature: string | null;
+    avatar_url?: string | null;
+  };
   organization: Organization | null;
   role: RoleRef | null;
   membership_id: string | null;

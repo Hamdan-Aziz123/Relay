@@ -41,16 +41,20 @@ export const DEV_NAV: NavItem[] = [
 /** Settings sub-pages (Settings boards). Overview, Notifications
  * and Security arrive in later phases and are not listed until they work. */
 export const SETTINGS_NAV: { label: string; href: string; permission?: string }[] = [
+  { label: "Overview", href: "/settings" },
   { label: "Organization", href: "/settings/organization" },
   { label: "Team", href: "/settings/team", permission: "team.manage" },
   { label: "Pipelines", href: "/settings/pipelines", permission: "org.settings" },
   { label: "Roles & Permissions", href: "/settings/roles" },
   { label: "Integrations", href: "/settings/integrations", permission: "integrations.manage" },
+  { label: "Security", href: "/settings/security", permission: "audit.view" },
   { label: "Profile", href: "/settings/profile" },
 ];
 
 export function findSettingsItem(pathname: string) {
-  return SETTINGS_NAV.find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`));
+  return SETTINGS_NAV.find(
+    (item) => pathname === item.href || (item.href !== "/settings" && pathname.startsWith(`${item.href}/`)),
+  );
 }
 
 export function findNavItem(pathname: string): NavItem | undefined {

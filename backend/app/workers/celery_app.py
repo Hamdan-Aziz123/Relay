@@ -53,5 +53,7 @@ celery_app.conf.update(
         # Phase 8: workflow steps that are due (retries, waits) and scheduled workflows.
         "workflow-tick": {"task": "workflows.tick", "schedule": 15.0},
         "workflow-schedules": {"task": "workflows.run_schedules", "schedule": 60.0},
+        # Phase 9: daily notification summary emails (each person once a day after 09:00).
+        "notification-digests": {"task": "notifications.send_digests", "schedule": 900.0},
     },
 )

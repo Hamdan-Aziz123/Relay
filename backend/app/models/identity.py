@@ -41,6 +41,7 @@ class Organization(Base):
     default_phone_region: Mapped[str] = mapped_column(String(2), nullable=False, default="PK")
     # Development-only switches, e.g. {"simulate_email_outage": true} (Phase 8).
     dev_flags: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, default=dict)
+    deletion_requested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = created_at_column()
     updated_at: Mapped[datetime] = updated_at_column()
 
@@ -77,7 +78,10 @@ class Role(Base):
     description: Mapped[str] = mapped_column(Text, nullable=False, default="")
     is_system: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     position: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    # Custom roles only (Phase 9): {"leads.view": "assigned", ...}. System roles use code.
+    permissions: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, default=dict)
     created_at: Mapped[datetime] = created_at_column()
+    updated_at: Mapped[datetime] = updated_at_column()
 
 
 class OrganizationMembership(Base):
@@ -100,6 +104,9 @@ class OrganizationMembership(Base):
     joined_at: Mapped[datetime] = created_at_column()
     deactivated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     last_active_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Phase 9: {"muted": ["assignments", ...], "email_digest": true}
+    notification_prefs: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, default=dict)
+    last_digest_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = created_at_column()
     updated_at: Mapped[datetime] = updated_at_column()
 

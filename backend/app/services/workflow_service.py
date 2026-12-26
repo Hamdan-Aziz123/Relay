@@ -601,7 +601,7 @@ def run_detail(db: Session, member: MemberContext, run_id: uuid.UUID) -> RunDeta
                 finished_at=s.finished_at,
                 waiting_for_approval=waiting_approval,
                 can_decide=waiting_approval
-                and can_decide(member.role_key, _approval_config(run, s)),
+                and can_decide(member.role_key, _approval_config(run, s), member.permissions),
             )
         )
     return RunDetail(
@@ -679,7 +679,7 @@ def decide(
     if step is None or step.node_type != "flow.approval" or step.status != "waiting":
         raise AppError("NOT_WAITING", "This step isn't waiting for a decision any more.", 409)
     config = _approval_config(run, step)
-    if not can_decide(member.role_key, config):
+    if not can_decide(member.role_key, config, member.permissions):
         raise AppError(
             "PERMISSION_DENIED",
             "Only Admins and the Owner can decide this one."

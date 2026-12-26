@@ -6,10 +6,13 @@ from app.api.routes import (
     ai,
     auth,
     calendar,
+    dashboard,
     health,
     inbox,
     invitations,
     leads,
+    media,
+    notifications,
     organizations,
     pipeline,
     public,
@@ -32,3 +35,6 @@ api_router.include_router(ai.router)
 api_router.include_router(inbox.router)
 api_router.include_router(calendar.router)
 api_router.include_router(workflows.router)
+api_router.include_router(dashboard.router)
+api_router.include_router(notifications.router)
+api_router.include_router(media.router)

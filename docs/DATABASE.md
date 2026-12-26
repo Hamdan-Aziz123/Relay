@@ -154,6 +154,17 @@ two people click "Schedule" at the same moment, only one row gets in.
 `organizations.dev_flags` (JSON) holds development-only switches such as
 `simulate_email_outage`; the server ignores them in production.
 
+## Phase 9 changes
+
+| Change | Why |
+|---|---|
+| `roles.permissions`, `roles.updated_at` + trigger `protect_system_roles` | Custom roles store their permission map; system roles stay read-only for the app |
+| `organization_memberships.notification_prefs`, `last_digest_at` | Muted categories, daily summary email (sent once per day) |
+| `media` table (bytea, ≤ 512 KB, RLS) | Organization logo and profile photos without extra storage |
+| `leads.closed_at` (+ back-fill, index) | When a lead was won or lost, for the dashboard |
+| `organizations.deletion_requested_at` | Locks an organization while it is being deleted |
+| `ix_notifications_unread` | Fast unread badge |
+
 ## Database roles
 
 | Role | Used by | Can |

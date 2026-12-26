@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
+import { DangerZone, LogoCard } from "@/components/settings/org-extras";
 import { SettingsPage } from "@/components/settings/settings-page";
 import { FormAlert, fieldError } from "@/components/shared/form-alert";
 import { Button } from "@/components/ui/button";
@@ -217,8 +218,10 @@ export default function OrganizationSettingsPage() {
           </div>
         ) : null}
       </form>
-      <div className="mt-5 max-w-3xl">
+      <div className="mt-5 flex max-w-3xl flex-col gap-5">
+        <LogoCard organization={organization} editable={editable} />
         <InquiryFormCard slug={organization.slug} />
+        {can("org.delete") ? <DangerZone organization={organization} /> : null}
       </div>
     </SettingsPage>
   );

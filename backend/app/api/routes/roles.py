@@ -1,12 +1,10 @@
-"""Roles & permissions (read-only matrix in Phase 2; custom roles in Phase 9)."""
+"""Roles & permissions: the matrix and custom roles (Phase 9)."""
 
-from fastapi import APIRouter
-from sqlalchemy import func, select
+from fastapi import APIRouter, Response, status
 
 from app.api.deps import CurrentMember, DbSession
-from app.core.permissions import MATRIX, SYSTEM_ROLE_KEYS, permissions_for
-from app.models import OrganizationMembership, Role
-from app.schemas.roles import MatrixGroupOut, MatrixRowOut, RoleOut, RolesResponse
+from app.schemas.roles import RoleCreate, RolesResponse, RoleUpdate
+from app.services import role_service
 
 router = APIRouter(prefix="/roles", tags=["roles"])
 
@@ -14,38 +12,22 @@ router = APIRouter(prefix="/roles", tags=["roles"])
 @router.get("", response_model=RolesResponse)
 def list_roles(member: CurrentMember, db: DbSession) -> RolesResponse:
     """Any member may read the matrix: knowing what you can do is not secret."""
-    counts = dict(
-        db.execute(
-            select(Role.key, func.count(OrganizationMembership.id))
-            .join(OrganizationMembership, OrganizationMembership.role_id == Role.id)
-            .where(
-                OrganizationMembership.organization_id == member.organization.id,
-                OrganizationMembership.status == "active",
-            )
-            .group_by(Role.key)
-        ).all()
-    )
-    roles = db.scalars(
-        select(Role).where(Role.organization_id.is_(None)).order_by(Role.position)
-    ).all()
-    return RolesResponse(
-        roles=[
-            RoleOut(
-                key=role.key,
-                name=role.name,
-                description=role.description,
-                is_system=role.is_system,
-                member_count=int(counts.get(role.key, 0)),
-                permissions=permissions_for(role.key),
-            )
-            for role in roles
-            if role.key in SYSTEM_ROLE_KEYS
-        ],
-        groups=[
-            MatrixGroupOut(
-                title=group.title,
-                rows=[MatrixRowOut(permission=r.permission, label=r.label) for r in group.rows],
-            )
-            for group in MATRIX
-        ],
-    )
+    return role_service.list_roles(db, member)
+
+
+@router.post("", response_model=RolesResponse, status_code=status.HTTP_201_CREATED)
+def create_role(body: RoleCreate, member: CurrentMember, db: DbSession) -> RolesResponse:
+    role_service.create_role(db, member, body)
+    return role_service.list_roles(db, member)
+
+
+@router.patch("/{key}", response_model=RolesResponse)
+def update_role(key: str, body: RoleUpdate, member: CurrentMember, db: DbSession) -> RolesResponse:
+    role_service.update_role(db, member, key, body)
+    return role_service.list_roles(db, member)
+
+
+@router.delete("/{key}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_role(key: str, member: CurrentMember, db: DbSession) -> Response:
+    role_service.delete_role(db, member, key)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

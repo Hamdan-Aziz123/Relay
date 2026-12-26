@@ -34,8 +34,14 @@ class ApprovalConfig(NodeConfig):
         return self
 
 
-def can_decide(role_key: str, config: ApprovalConfig) -> bool:
-    return ROLE_RANK.get(role_key, 0) >= ROLE_RANK[config.approver_role]
+def can_decide(
+    role_key: str, config: ApprovalConfig, permissions: dict[str, str] | None = None
+) -> bool:
+    """System roles by rank; a custom role by what it may do (Phase 9)."""
+    if role_key in ROLE_RANK:
+        return ROLE_RANK[role_key] >= ROLE_RANK[config.approver_role]
+    needed = "org.settings" if config.approver_role == "admin" else "drafts.approve"
+    return (permissions or {}).get(needed) == "all"
 
 
 def _submit_draft(ctx: StepContext, draft: EmailDraft) -> None:

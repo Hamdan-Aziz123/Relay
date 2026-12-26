@@ -26,7 +26,7 @@ from app.core.config import Settings, get_settings
 from app.core.context import AuthContext, MemberContext
 from app.core.database import get_db
 from app.core.errors import AppError
-from app.core.permissions import permissions_for
+from app.core.permissions import permissions_for_role
 from app.core.rate_limit import RateLimiter, get_rate_limiter
 from app.core.tenancy import use_organization
 from app.models import OrganizationMembership
@@ -110,13 +110,15 @@ def get_member(auth: CurrentAuth) -> MemberContext:
             "You're not a member of any organization yet. Create one or accept an invitation.",
             403,
         )
+    if membership.organization.deletion_requested_at is not None:
+        raise AppError("ORGANIZATION_DELETED", "This organization is being deleted.", 410)
     return MemberContext(
         session=auth.session,
         user=auth.user,
         membership=membership,
         organization=membership.organization,
         role_key=membership.role.key,
-        permissions=permissions_for(membership.role.key),
+        permissions=permissions_for_role(membership.role),
     )
 
 

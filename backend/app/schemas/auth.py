@@ -24,6 +24,7 @@ class UserOut(BaseModel):
     full_name: str
     timezone: str
     email_signature: str | None
+    avatar_url: str | None = None
 
 
 class OrganizationChoice(BaseModel):

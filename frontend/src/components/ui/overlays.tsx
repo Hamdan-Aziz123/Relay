@@ -4,6 +4,7 @@ import { Check, X } from "lucide-react";
 import {
   Dialog as DialogPrimitive,
   DropdownMenu as MenuPrimitive,
+  Popover as PopoverPrimitive,
   Tabs as TabsPrimitive,
   Tooltip as TooltipPrimitive,
 } from "radix-ui";
@@ -269,5 +270,28 @@ export function SheetContent({
         </DialogPrimitive.Close>
       </DialogPrimitive.Content>
     </DialogPrimitive.Portal>
+  );
+}
+
+/* ---------------------------------------------------------------- Popover */
+// A floating panel (notifications bell, Phase 9). Escape and outside click close it.
+export const Popover = PopoverPrimitive.Root;
+export const PopoverTrigger = PopoverPrimitive.Trigger;
+
+export function PopoverContent({
+  className,
+  align = "end",
+  sideOffset = 8,
+  ...props
+}: React.ComponentProps<typeof PopoverPrimitive.Content>) {
+  return (
+    <PopoverPrimitive.Portal>
+      <PopoverPrimitive.Content
+        align={align}
+        sideOffset={sideOffset}
+        className={cn("z-50 rounded-card border border-border bg-surface shadow-modal outline-none", className)}
+        {...props}
+      />
+    </PopoverPrimitive.Portal>
   );
 }

@@ -8,15 +8,19 @@ one role; each role grants a set of permissions. Some permissions have a scope:
                to this member
 
 Routes never check role names. They ask for a permission (`require("leads.edit")`)
-and services read the scope. When custom roles arrive (Phase 9), only where the
-map comes from changes; every check stays the same.
+and services read the scope. Custom roles (Phase 9) store their own map in
+`roles.permissions`; `permissions_for_role` reads either source, so every check
+stays the same.
 
 The table below matches docs (implementation plan, Part 6.3) and the
 "Roles & permissions" board.
 """
 
 from dataclasses import dataclass
-from typing import Literal
+from typing import TYPE_CHECKING, Any, Literal
+
+if TYPE_CHECKING:
+    from app.models import Role
 
 Scope = Literal["all", "assigned"]
 
@@ -119,6 +123,42 @@ ASSIGNABLE_ROLE_KEYS: tuple[str, ...] = (ADMIN, SALES_MANAGER, SALES_AGENT)
 
 def permissions_for(role_key: str) -> dict[str, Scope]:
     return dict(ROLE_PERMISSIONS.get(role_key, {}))
+
+
+# Permissions that only the Owner may ever hold (never in a custom role).
+OWNER_ONLY: frozenset[str] = frozenset({"org.delete"})
+# Permissions that make sense "for assigned leads only"; the rest are all-or-nothing.
+SCOPABLE: frozenset[str] = frozenset(
+    {
+        "leads.view",
+        "leads.edit",
+        "leads.archive",
+        "pipeline.move_stage",
+        "conversations.view",
+        "drafts.generate",
+        "drafts.approve",
+        "meetings.manage",
+        "dashboard.view",
+    }
+)
+
+
+def clean_permissions(raw: dict[str, Any] | None) -> dict[str, Scope]:
+    """Keep only known permissions with a valid scope; never Owner-only ones."""
+    out: dict[str, Scope] = {}
+    for key, value in (raw or {}).items():
+        if key not in PERMISSIONS or key in OWNER_ONLY:
+            continue
+        if value == _ALL or (value == _ASSIGNED and key in SCOPABLE):
+            out[key] = value
+    return out
+
+
+def permissions_for_role(role: "Role") -> dict[str, Scope]:
+    """System roles: the table above. Custom roles: what the organization saved."""
+    if role.organization_id is None:
+        return permissions_for(role.key)
+    return clean_permissions(role.permissions)
 
 
 @dataclass(frozen=True)

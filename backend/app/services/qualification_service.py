@@ -125,11 +125,20 @@ def reanalyze(db: Session, member: MemberContext, lead_id: uuid.UUID) -> QueuedT
 
 
 def list_tasks(
-    db: Session, member: MemberContext, entity_id: uuid.UUID | None, limit: int
+    db: Session,
+    member: MemberContext,
+    entity_id: uuid.UUID | None,
+    limit: int,
+    task_type: str | None = None,
+    status: str | None = None,
 ) -> list[AITaskOut]:
     query = select(AITask).where(AITask.organization_id == member.organization.id)
     if entity_id is not None:
         query = query.where(AITask.entity_id == entity_id)
+    if task_type:
+        query = query.where(AITask.type == task_type)
+    if status:
+        query = query.where(AITask.status == status)
     tasks = list(db.scalars(query.order_by(AITask.created_at.desc()).limit(limit)))
     lead_ids = {t.entity_id for t in tasks if t.entity_type == "lead"}
     names: dict[uuid.UUID, str] = {}

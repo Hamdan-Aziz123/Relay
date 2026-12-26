@@ -27,11 +27,20 @@ export function Avatar({
   name,
   size = "md",
   className,
+  src,
 }: {
   name: string;
   size?: keyof typeof SIZES;
   className?: string;
+  /** Uploaded profile photo (Phase 9); initials are shown when there is none. */
+  src?: string | null;
 }) {
+  if (src) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- small same-origin image behind sign-in
+      <img src={src} alt={name} className={cn("shrink-0 rounded-full object-cover", SIZES[size], className)} />
+    );
+  }
   return (
     <span
       role="img"

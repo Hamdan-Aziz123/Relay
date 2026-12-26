@@ -200,3 +200,21 @@ a row lock, so jobs may be delivered twice without harm. Full details:
 Decision recorded: the builder canvas is plain HTML + SVG instead of React Flow.
 It needs no new dependency (nothing to install on your Mac), and the graphs here
 are small (≤ 40 steps). React Flow can replace it later if zoom/minimap are needed.
+
+## 12. Dashboard, notifications, custom roles (Phase 9)
+
+- **Dashboard**: one service (`dashboard_service.py`) runs a handful of SQL
+  aggregates (`count(*) FILTER (WHERE …)`, `date_trunc('week', …)` in the
+  organization's time zone). Results are cached 30 s in Redis per person and
+  period; if Redis is down the numbers are simply computed every time.
+- **Charts** are plain SVG components (no chart library to install).
+- **Notifications**: created by `event_service.notify` everywhere in the app;
+  the bell polls the unread count every 30 s. Celery Beat runs
+  `notifications.send_digests` every 15 minutes; each person gets at most one
+  summary email per day after 09:00.
+- **Custom roles**: `permissions_for_role(role)` returns the code table for
+  system roles and the cleaned stored map for custom roles. Every existing
+  permission check works unchanged.
+- **Images** (logo, profile photo) are stored in PostgreSQL (`media`), so no
+  Docker volume or file service is needed. Decision: fine for small images
+  (≤ 512 KB); a file store can replace it later behind `media_service`.

@@ -16,13 +16,13 @@ import { Kbd } from "@/components/ui/surfaces";
 import { useCurrentUser } from "@/hooks/use-current-user";
 
 import { findNavItem, findSettingsItem } from "./nav-items";
+import { NotificationsBell } from "./notifications-bell";
 
 /**
  * 64 px white header with breadcrumb (Shell board): Organization › Section › Page.
  *
- * "New" quick-create menu: New Lead (Phase 3). New Meeting, New Workflow and
- * New Note join it in the phases that build them; search (⌘K) and
- * notifications likewise (no buttons that do nothing).
+ * "New" quick-create menu: New Lead (Phase 3). The bell (Phase 9) shows
+ * notifications. Search (⌘K) joins later (no buttons that do nothing).
  */
 export function AppHeader() {
   const pathname = usePathname();
@@ -73,8 +73,10 @@ export function AppHeader() {
           );
         })}
       </nav>
+      <div className="ml-auto flex items-center gap-2">
+        {me?.organization ? <NotificationsBell /> : null}
       {canCreateLead ? (
-        <div className="ml-auto">
+        <div>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button size="sm">
@@ -92,6 +94,7 @@ export function AppHeader() {
           </DropdownMenu>
         </div>
       ) : null}
+      </div>
     </header>
   );
 }

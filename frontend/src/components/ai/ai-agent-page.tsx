@@ -649,15 +649,34 @@ const TASK_STATUS: Record<AITask["status"], { label: string; tone: "ai" | "green
 };
 
 function ActivityTab() {
+  const [type, setType] = useState("");
+  const [status, setStatus] = useState("");
   const tasks = useQuery({
-    queryKey: ["ai-agent", "tasks"],
-    queryFn: () => getAITasks(50),
+    queryKey: ["ai-agent", "tasks", type, status],
+    queryFn: () => getAITasks(50, { type, status }),
     refetchInterval: (q) => (q.state.data?.some((t) => t.status === "queued" || t.status === "running") ? 5000 : false),
   });
   return (
     <Card className="overflow-x-auto p-0">
       <div className="p-5 pb-0">
         <CardHeader title="AI Activity" description="Recent AI operations for your organization." />
+        <div className="mb-3 flex flex-wrap gap-2">
+          <NativeSelect aria-label="Operation" className="w-48" value={type} onChange={(e) => setType(e.target.value)}>
+            <option value="">All operations</option>
+            <option value="qualification">Qualification</option>
+            <option value="draft">Reply draft</option>
+            <option value="summary">Summary</option>
+            <option value="sentiment">Sentiment</option>
+          </NativeSelect>
+          <NativeSelect aria-label="Status" className="w-44" value={status} onChange={(e) => setStatus(e.target.value)}>
+            <option value="">All statuses</option>
+            <option value="succeeded">Succeeded</option>
+            <option value="needs_review">Needs review</option>
+            <option value="failed">Failed</option>
+            <option value="queued">Queued</option>
+            <option value="running">Running</option>
+          </NativeSelect>
+        </div>
       </div>
       {tasks.isError ? <FormAlert error={tasks.error} className="m-5" /> : null}
       <table className="w-full min-w-[720px] border-separate border-spacing-0 text-table">

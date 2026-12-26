@@ -35,7 +35,7 @@ from app.schemas.team import (
     Seats,
     TeamResponse,
 )
-from app.services import audit_service, email_service, organization_service
+from app.services import audit_service, email_service, role_service
 from app.services.auth_service import (
     ClientInfo,
     check_new_password,
@@ -197,7 +197,7 @@ def update_member(
 
     if changes.role_key and changes.role_key != target.role.key:
         old = target.role.key
-        new_role = organization_service.get_system_role(db, changes.role_key)
+        new_role = role_service.assignable_role(db, actor.organization_id, changes.role_key)
         target.role_id = new_role.id
         target.role = new_role
         audit_service.record(
@@ -324,7 +324,7 @@ def invite(
         organization_id=organization.id,
         email=email,
         full_name=full_name,
-        role_id=organization_service.get_system_role(db, role_key).id,
+        role_id=role_service.assignable_role(db, organization.id, role_key).id,
         token_hash=hash_token(token),
         message=message or None,
         invited_by_user_id=actor.user_id,

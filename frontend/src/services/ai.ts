@@ -173,7 +173,12 @@ export const getLeadQualification = (leadId: string) =>
   apiRequest<LeadQualification>(`/leads/${leadId}/qualification`);
 export const reanalyzeLead = (leadId: string) =>
   apiRequest<{ task_id: string; status: AITaskStatus }>(`/leads/${leadId}/qualify`, { method: "POST" });
-export const getAITasks = (limit = 25) => apiRequest<AITask[]>(`/ai/tasks?limit=${limit}`);
+export const getAITasks = (limit = 25, filters: { type?: string; status?: string } = {}) => {
+  const query = new URLSearchParams({ limit: String(limit) });
+  if (filters.type) query.set("type", filters.type);
+  if (filters.status) query.set("status", filters.status);
+  return apiRequest<AITask[]>(`/ai/tasks?${query.toString()}`);
+};
 export const getAIAgentConfig = () => apiRequest<AIAgentConfig>("/ai-agent/config");
 export const updateAIAgentConfig = (body: AIAgentConfigUpdate) =>
   apiRequest<AIAgentConfig>("/ai-agent/config", { method: "PATCH", json: body });

@@ -108,6 +108,27 @@ Phase 9.
 * Errors returned to the browser never include stack traces or SQL; they carry
   a request ID to find the server log line.
 
+## 7b. Phase 9 additions
+
+* **Custom roles.** Stored per organization in `roles.permissions`, cleaned on
+  every read (`clean_permissions`): unknown permissions are dropped, "assigned
+  only" is allowed only where it makes sense, and Owner-only permissions
+  (delete organization) can never be given. A database trigger refuses any
+  change to the four system roles by the app role, even with RLS bypass.
+* **Uploads.** Logo and profile photo: max 512 KB, PNG/JPEG/WebP recognised by
+  their first bytes (not by the browser's claim). SVG is refused (it can carry
+  scripts). Images are served only to signed-in users, with
+  `X-Content-Type-Options: nosniff` and `Content-Security-Policy: default-src 'none'`.
+  Logos are tenant rows (RLS); another organization gets 404.
+* **Delete organization.** Owner only (`org.delete`), typed name confirmation,
+  audit entry + server log line, organization locked at once (HTTP 410), then
+  deleted by a background job through `ON DELETE CASCADE`. Other organizations
+  and the users' other memberships are untouched (tested).
+* **Audit log viewer.** `audit.view` only; entries are append-only (the app role
+  has no UPDATE/DELETE on `audit_logs`).
+* **Notifications** are per person and per organization; marking read only
+  touches your own rows. Muting a category means the row is not created.
+
 ## 8. Known limits (honest list)
 
 * Email addresses aren't verified at sign-up yet (invited users are verified by

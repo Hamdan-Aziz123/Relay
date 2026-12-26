@@ -5,7 +5,7 @@ import { ChevronDown, MoreHorizontal, Search, ShieldAlert, UserPlus, Users } fro
 import { useDeferredValue, useState } from "react";
 import { toast } from "sonner";
 
-import { InviteMemberDialog, ROLE_OPTIONS } from "@/components/settings/invite-member-dialog";
+import { InviteMemberDialog, useRoleOptions } from "@/components/settings/invite-member-dialog";
 import { SettingsPage } from "@/components/settings/settings-page";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -46,6 +46,7 @@ export default function TeamPage() {
   const [role, setRole] = useState("");
   const [status, setStatus] = useState("");
   const [inviteOpen, setInviteOpen] = useState(false);
+  const roleOptions = useRoleOptions();
   const [pending, setPending] = useState<Pending>(null);
   const deferredSearch = useDeferredValue(search.trim());
 
@@ -135,7 +136,7 @@ export default function TeamPage() {
           <NativeSelect aria-label="Filter by role" value={role} onChange={(e) => setRole(e.target.value)}>
             <option value="">All roles</option>
             <option value="owner">Owner</option>
-            {ROLE_OPTIONS.map((option) => (
+            {roleOptions.map((option) => (
               <option key={option.key} value={option.key}>
                 {option.name}
               </option>
@@ -185,6 +186,7 @@ export default function TeamPage() {
                     key={member.id}
                     member={member}
                     busy={memberChange.isPending}
+                    roleOptions={roleOptions}
                     onRoleChange={(roleKey) => memberChange.mutate({ id: member.id, role_key: roleKey })}
                     onDeactivate={() => setPending({ kind: "deactivate", member })}
                     onReactivate={() => memberChange.mutate({ id: member.id, status: "active" })}
@@ -262,12 +264,14 @@ export default function TeamPage() {
 function MemberRow({
   member,
   busy,
+  roleOptions,
   onRoleChange,
   onDeactivate,
   onReactivate,
 }: {
   member: Member;
   busy: boolean;
+  roleOptions: { key: string; name: string; description: string }[];
   onRoleChange: (role: AssignableRole) => void;
   onDeactivate: () => void;
   onReactivate: () => void;
@@ -299,7 +303,7 @@ function MemberRow({
               <ChevronDown className="size-3.5 text-ink-muted" aria-hidden="true" />
             </DropdownMenuTrigger>
             <DropdownMenuContent>
-              {ROLE_OPTIONS.map((option) => (
+              {roleOptions.map((option) => (
                 <DropdownMenuItem
                   key={option.key}
                   disabled={option.key === member.role.key}

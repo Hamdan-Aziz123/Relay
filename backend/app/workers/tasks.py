@@ -10,6 +10,8 @@
 - `workflows.execute_step`: runs one workflow step (Phase 8).
 - `workflows.tick`: queues workflow steps that are due: retries, waits (every 15 s).
 - `workflows.run_schedules`: starts scheduled workflows (every minute).
+- `notifications.send_digests`: daily summary emails after 09:00 (checked every 15 min).
+- `organizations.delete`: deletes an organization the Owner asked to delete (Phase 9).
 - `ai.sweep_stale`: re-queues AI tasks / emails whose worker disappeared (every 5 min).
 """
 
@@ -24,7 +26,12 @@ from app.core.database import SessionLocal
 from app.core.tenancy import system_context
 from app.integrations.email.message import EmailMessage
 from app.integrations.email.smtp import send_via_smtp
-from app.services import ai_task_service, calendar_service
+from app.services import (
+    ai_task_service,
+    calendar_service,
+    notification_service,
+    organization_admin_service,
+)
 from app.services.draft_service import deliver_outbound
 from app.workers.celery_app import celery_app
 from app.workflows import engine as workflow_engine
@@ -123,3 +130,14 @@ def workflow_tick() -> int:
 def run_workflow_schedules() -> int:
     with SessionLocal() as db, system_context(db):
         return workflow_engine.run_schedules(db)
+
+
+@celery_app.task(name="notifications.send_digests")
+def send_notification_digests() -> int:
+    with SessionLocal() as db, system_context(db):
+        return notification_service.send_digests(db)
+
+
+@celery_app.task(name="organizations.delete")
+def delete_organization_task(organization_id: str) -> bool:
+    return organization_admin_service.delete_organization(organization_id)

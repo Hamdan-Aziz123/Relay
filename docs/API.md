@@ -135,3 +135,22 @@ Agents see and manage meetings they host or for leads they own; managers see all
 | `POST /workflow-runs/{id}/steps/{step}/decision` | workflows.view_runs + approver role | `{decision: approved\|rejected, comment}`; a draft approval sends the email |
 | `GET/POST /assignment-groups`, `PUT/DELETE /assignment-groups/{id}` | view / workflows.manage | Round-robin groups |
 | `GET/PATCH /integrations/dev-flags` | integrations.manage / org.settings | Development only |
+
+## Dashboard, notifications, roles, organization (Phase 9)
+
+| Endpoint | Permission | Notes |
+|---|---|---|
+| `GET /dashboard/overview?range=7d\|30d\|90d\|365d` | dashboard.view | KPIs with previous period, 12 weeks, pipeline, sources, activity, AI, automations. Agents: own leads only. Cached 30 s |
+| `GET /dashboard/export.csv?range=` | dashboard.view | Same numbers as CSV |
+| `GET /notifications?tab=all\|approvals\|failures\|mentions&unread_only&limit` | signed in | Your notifications + unread count |
+| `GET /notifications/unread-count` | signed in | Bell badge (polled every 30 s) |
+| `POST /notifications/{id}/read` · `POST /notifications/read-all` | signed in | Only your own |
+| `GET/PUT /me/notification-preferences` | signed in | `{muted: [...], email_digest}` |
+| `GET /roles` | signed in | System + custom roles, matrix, `scopable`, `owner_only` |
+| `POST /roles` · `PATCH /roles/{key}` · `DELETE /roles/{key}` | roles.manage | Custom roles only; 409 `ROLE_IN_USE` |
+| `PUT /organizations/current/logo` (raw image body) · `DELETE …/logo` | org.settings | 413 too big, 415 wrong type |
+| `PUT /auth/me/avatar` · `DELETE /auth/me/avatar` | signed in | Profile photo |
+| `GET /media/{id}` | signed in | The image (nosniff, private cache) |
+| `POST /organizations/current/delete` `{confirm_name}` | org.delete (Owner) | 202, then background deletion |
+| `GET /organizations/current/audit-logs?action&page` | audit.view | 50 per page |
+| `GET /ai/tasks?type&status&limit` | ai_agent.configure | AI Activity filters |

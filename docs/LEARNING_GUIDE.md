@@ -289,3 +289,28 @@ each row is taken by exactly one worker; the others skip it.
 
 **Version pinning.** A run keeps the definition it started with, so publishing
 v3 never confuses a run that began on v2.
+
+## Phase 9 concepts
+
+**SQL aggregates.** `COUNT(*) FILTER (WHERE …)` counts several things in one
+pass over the table. `date_trunc('week', created_at AT TIME ZONE 'Asia/Karachi')`
+groups by local week, so a lead created Monday 01:00 in Lahore isn't counted in
+last week.
+
+**Previous period.** "30 days vs previous 30 days" = two time windows of the
+same length. Change % = (now − before) ÷ before. When "before" is 0 there is no
+percentage (division by zero), so the page says "no data".
+
+**Caching.** Saving an answer for 30 seconds makes the dashboard fast when many
+people open it. The key includes the person (scope) and the period.
+
+**RBAC with custom roles.** Roles are just named sets of permissions. Code asks
+"may this person do X?", never "is this person a manager?", so new roles need no
+code changes.
+
+**Magic bytes.** Every PNG starts with the same 8 bytes; JPEG and WebP too.
+Checking them (instead of the file name or the browser's claim) stops someone
+uploading a script disguised as an image.
+
+**Cascading delete.** `ON DELETE CASCADE` lets PostgreSQL remove every row that
+belongs to an organization in one transaction: all or nothing.

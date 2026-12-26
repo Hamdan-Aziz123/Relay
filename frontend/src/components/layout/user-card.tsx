@@ -50,7 +50,7 @@ export function UserCard({ showLabels }: { showLabels: boolean }) {
         aria-label={`Your profile: ${me.user.full_name}`}
         className="flex min-w-0 flex-1 items-center gap-2.5 rounded-control p-1 hover:bg-white/[0.08]"
       >
-        <Avatar name={me.user.full_name} size="md" />
+        <Avatar name={me.user.full_name} src={me.user.avatar_url} size="md" />
         {showLabels ? (
           <span className="hidden min-w-0 lg:block">
             <span className="block truncate text-table font-semibold text-white">{me.user.full_name}</span>
