@@ -85,7 +85,7 @@ See [`.env.example`](.env.example) — every variable is explained there.
 
 | File | Contents |
 |---|---|
-| `../RELAY_IMPLEMENTATION_PLAN.md` | Complete phased plan (Phase 0 → 12) |
+| `docs/RELAY_IMPLEMENTATION_PLAN.md` | Complete phased plan (Phase 0 → 12) |
 | `docs/IMPLEMENTATION_PROGRESS.md` | What is done, tested, pending |
 | `docs/ARCHITECTURE.md` | How the parts fit together |
 | `docs/LEARNING_GUIDE.md` | Concepts explained with Relay's own files |

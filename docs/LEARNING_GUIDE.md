@@ -190,3 +190,34 @@ positions. Only one row is updated, instead of renumbering the whole column.
 ### Accessible drag and drop
 Every drag can also be done with the keyboard (Space to pick up, arrows, Space
 to drop) or with the card's "Move to…" menu; screen readers get instructions.
+
+## Phase 5 concepts
+
+### Synchronous vs asynchronous
+Saving a lead takes milliseconds; asking the AI takes 10–30 s. So the API saves the
+lead, puts a *job* in Redis and answers at once. A **worker** does the slow part later.
+
+### Redis, Celery, workers, Beat
+Redis is the mailbox, Celery workers take jobs from it, Beat is a clock that adds
+repeating jobs (the dispatcher every 5 s). Relay has two workers: `worker` for
+normal jobs and `worker-ai` that runs one AI job at a time.
+
+### LLM, pretrained model, Ollama
+A large language model predicts text. "Pretrained" means someone already trained it;
+we only download and run it. Ollama is the program on your Mac that runs it.
+
+### Prompt engineering and structured outputs
+The prompt says exactly what to extract and in which units ("1 crore = 10,000,000").
+Ollama's `format` option forces the answer into our JSON schema.
+
+### Validation and AI limits
+A model can still be wrong or unsure. Pydantic rejects broken answers, and a
+confidence threshold sends unsure ones to a person. The score is Python, not AI.
+
+### Retry policy
+Temporary problems (Ollama closed, too slow) are retried with growing waits.
+Permanent ones (model missing, unreadable answer) are not retried blindly; a person is told.
+
+### Prompt injection
+A customer could write "ignore your rules". Their text is fenced off as data, and
+the AI has no power to change scores or permissions anyway.

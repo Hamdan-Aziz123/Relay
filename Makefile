@@ -40,8 +40,8 @@ up: ## Start PostgreSQL, Redis, Mailpit, API, worker and Beat (Docker)
 down: ## Stop everything (data is kept)
 	$(COMPOSE) down
 
-restart: ## Restart the backend containers (API, worker, Beat)
-	$(COMPOSE) restart backend worker beat
+restart: ## Restart the backend containers (API, workers, Beat)
+	$(COMPOSE) restart backend worker worker-ai beat
 
 ps: ## Show container status
 	$(COMPOSE) ps
@@ -54,6 +54,9 @@ logs-backend: ## Follow API logs
 
 logs-worker: ## Follow Celery worker logs
 	$(COMPOSE) logs -f --tail=100 worker
+
+logs-ai: ## Follow the AI worker logs (lead qualification)
+	$(COMPOSE) logs -f --tail=100 worker-ai
 
 web: ## Start the Next.js frontend on http://localhost:3000
 	cd frontend && npm run dev
@@ -81,6 +84,12 @@ test-backend: ## Backend tests (inside Docker; starts PostgreSQL, uses a separat
 
 test-integration: ## Backend tests against the running Docker services
 	$(COMPOSE) exec -e RUN_INTEGRATION=1 backend pytest -m integration
+
+test-ollama: ## Live AI test against Ollama on your Mac (needs the Ollama app running)
+	$(COMPOSE) run --rm -e RUN_OLLAMA=1 backend pytest -m ollama
+
+benchmark-ai: ## Compare local models for lead qualification: make benchmark-ai ARGS="--runs 3"
+	$(COMPOSE) run --rm backend python scripts/benchmark_models.py $(ARGS)
 
 test-frontend: ## Frontend unit tests (Vitest)
 	cd frontend && npm test

@@ -31,6 +31,16 @@ describe("lead badges", () => {
 
   it("says when a lead is waiting for AI instead of showing a zero score", () => {
     render(<LeadScore score={null} status="pending" />);
-    expect(screen.getByText("Waiting")).toBeInTheDocument();
+    expect(screen.getByText("Queued")).toBeInTheDocument();
+  });
+
+  it("shows Analyzing while the AI works, and flags results that need review", () => {
+    const { rerender } = render(<LeadScore score={88} status="processing" />);
+    expect(screen.getByText("Analyzing…")).toBeInTheDocument();
+    rerender(<LeadScore score={52} status="needs_review" />);
+    expect(screen.getByLabelText("AI score 52")).toBeInTheDocument();
+    expect(screen.getByText("Review")).toBeInTheDocument();
+    rerender(<LeadScore score={null} status="failed" />);
+    expect(screen.getByText("AI failed")).toBeInTheDocument();
   });
 });

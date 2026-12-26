@@ -42,6 +42,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/components/ui/overlays";
+import { QualificationCard } from "@/components/ai/qualification-card";
 import { Card, CardHeader, Eyebrow, Skeleton } from "@/components/ui/surfaces";
 import { useDirectory } from "@/hooks/use-workspace-data";
 import { formatDate, formatDateTime, formatRelative } from "@/lib/dates";
@@ -216,6 +217,7 @@ export function LeadDetailPage({ leadId }: { leadId: string }) {
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="flex min-w-0 flex-col gap-5">
           <SummaryCard lead={data} onEdit={perms.can_edit ? () => setEditing(true) : undefined} />
+          <QualificationCard leadId={leadId} />
           <Card className="p-0">
             <Tabs value={tab} onValueChange={setTab}>
               <TabsList className="px-5">
@@ -666,7 +668,7 @@ function SidePanel({
         ) : (
           <PriorityBadge priority={lead.priority} />
         )}
-        {!lead.priority ? <p className="mt-1.5 text-label text-ink-muted">Set by AI qualification (Phase 5), or choose one.</p> : null}
+        {!lead.priority ? <p className="mt-1.5 text-label text-ink-muted">Set by AI qualification, or choose one.</p> : null}
       </section>
       <section>
         <Eyebrow className="mb-1.5">Deal value ({lead.budget_currency})</Eyebrow>

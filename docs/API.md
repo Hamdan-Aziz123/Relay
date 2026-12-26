@@ -63,3 +63,14 @@ answers 404.
 | `POST /pipelines`, `PATCH/DELETE /pipelines/{id}` | org.settings | Create, rename, make default, delete (empty only) |
 | `POST /pipelines/{id}/stages`, `PUT /pipelines/{id}/stage-order` | org.settings | Add stage, reorder open stages |
 | `PATCH/DELETE /pipeline-stages/{id}` | org.settings | Rename/recolour, delete (empty open stage only) |
+
+## AI qualification & AI Agent (Phase 5)
+
+| Method & path | Permission | What it does |
+|---|---|---|
+| `GET /leads/{id}/qualification` | leads.view (own scope) | Latest result, last 10 results, latest task |
+| `POST /leads/{id}/qualify` | leads.edit (own scope) | Re-analyze → `202 {task_id, status}`; `NOTHING_TO_ANALYZE` if the lead has no text |
+| `GET /ai/tasks?entity_id=&limit=` | ai_agent.configure | AI Activity list |
+| `GET /ai-agent/config`, `PATCH /ai-agent/config` | ai_agent.configure | Settings; send `version` (409 `VERSION_CONFLICT` if stale); weights must total 100 |
+| `POST /ai/qualification/preview` `{sample, …unsaved settings}` | ai_agent.configure | Runs the model on a sample, saves nothing (6/min) |
+| `GET /integrations/ai/status`, `POST /integrations/ai/test` | ai_agent.configure | Ollama reachable? model installed? sample timing |

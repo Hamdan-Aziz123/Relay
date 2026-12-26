@@ -22,7 +22,8 @@ The naming convention makes constraint and index names predictable, which keeps
 migrations readable and reversible.
 """
 
-from collections.abc import Iterator
+import logging
+from collections.abc import Callable, Iterator
 from datetime import datetime
 from typing import Any, ClassVar
 
@@ -31,6 +32,8 @@ from sqlalchemy.engine import Connection, Engine
 from sqlalchemy.orm import DeclarativeBase, Session, SessionTransaction, sessionmaker
 
 from app.core.config import get_settings
+
+logger = logging.getLogger(__name__)
 
 NAMING_CONVENTION = {
     "ix": "ix_%(column_0_label)s",
@@ -94,6 +97,31 @@ def _apply_tenant_context(
         ),
         {"org": str(org_id) if org_id else "", "bypass": "on" if bypass else ""},
     )
+
+
+def run_after_commit(session: Session, callback: Callable[[], None]) -> None:
+    """Run `callback` once this session's transaction is saved (never if it fails).
+
+    Used to hand work to the Celery worker only after the rows it needs exist:
+    queueing inside the transaction could let the worker look before the commit.
+    """
+    session.info.setdefault("after_commit", []).append(callback)
+
+
+@event.listens_for(Session, "after_commit")
+def _run_after_commit_callbacks(session: Session) -> None:
+    for callback in session.info.pop("after_commit", []):
+        try:
+            callback()
+        except Exception:
+            # The beat dispatcher and the stale-task sweeper pick the work up later.
+            logger.exception("After-commit callback failed")
+
+
+@event.listens_for(Session, "after_rollback")
+def _drop_after_commit_callbacks(session: Session) -> None:
+    session.info.pop("after_commit", None)
+    session.info.pop("dispatch_queued", None)
 
 
 def get_db() -> Iterator[Session]:

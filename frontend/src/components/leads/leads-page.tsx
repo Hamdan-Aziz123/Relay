@@ -50,6 +50,7 @@ import { useCurrentUser } from "@/hooks/use-current-user";
 import { useDirectory, usePipelines } from "@/hooks/use-workspace-data";
 import { formatDate, formatRelative } from "@/lib/dates";
 import { cn } from "@/lib/utils";
+import { isAnalyzing } from "@/services/ai";
 import {
   bulkLeads,
   exportUrl,
@@ -175,6 +176,8 @@ export function LeadsPage() {
     queryKey: ["leads", "list", filters, sort, order, page, pageSize],
     queryFn: () => listLeads({ ...filters, sort, order, page, page_size: pageSize }),
     placeholderData: keepPreviousData,
+    // While the AI is analyzing a lead on this page, check back for its score.
+    refetchInterval: (q) => (q.state.data?.items.some((lead) => isAnalyzing(lead.qualification_status)) ? 5000 : false),
   });
   const counts = useQuery({ queryKey: ["leads", "counts"], queryFn: getLeadCounts });
 

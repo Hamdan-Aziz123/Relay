@@ -26,6 +26,7 @@ os.environ["APP_ENV"] = "test"
 os.environ.setdefault("LOG_LEVEL", "WARNING")
 os.environ["EMAIL_BACKEND"] = "memory"
 os.environ["RATE_LIMIT_BACKEND"] = "memory"
+os.environ["AI_TASK_MODE"] = "off"  # tests run AI jobs directly, with a fake model
 
 
 def _with_database(url: str, name: str) -> str:
@@ -53,12 +54,13 @@ from app.services import email_service  # noqa: E402
 
 
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
-    if os.environ.get("RUN_INTEGRATION") == "1":
-        return
-    skip = pytest.mark.skip(reason="integration test: run with `make test-integration`")
+    skip_integration = pytest.mark.skip(reason="integration test: run with `make test-integration`")
+    skip_ollama = pytest.mark.skip(reason="needs Ollama: run with `make test-ollama`")
     for item in items:
-        if "integration" in item.keywords:
-            item.add_marker(skip)
+        if "integration" in item.keywords and os.environ.get("RUN_INTEGRATION") != "1":
+            item.add_marker(skip_integration)
+        if "ollama" in item.keywords and os.environ.get("RUN_OLLAMA") != "1":
+            item.add_marker(skip_ollama)
 
 
 @pytest.fixture

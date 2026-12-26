@@ -25,12 +25,25 @@ export function PriorityBadge({ priority }: { priority: Priority | null }) {
 }
 
 /**
- * AI score column. Until AI qualification exists (Phase 5) there is no score;
- * "Waiting" makes clear the lead hasn't been analysed rather than scoring 0.
+ * AI score column. While the AI works the cell says "Analyzing"; a lead that
+ * hasn't been analysed shows "—" rather than a misleading 0.
  */
 export function LeadScore({ score, status }: { score: number | null; status: string }) {
-  if (score !== null) return <ScoreBadge score={score} />;
-  if (status === "processing") return <span className="text-table text-ai-ink">Analyzing</span>;
-  if (status === "pending") return <span className="text-table text-ink-muted">Waiting</span>;
+  if (status === "processing") return <span className="text-table font-medium text-ai-ink">Analyzing…</span>;
+  if (status === "pending") return <span className="text-table text-ai-ink">Queued</span>;
+  if (score !== null) {
+    return (
+      <span className="inline-flex items-center gap-1">
+        <ScoreBadge score={score} />
+        {status === "needs_review" ? (
+          <span className="text-label font-medium text-warning-ink" title="AI result needs a person to check it">
+            Review
+          </span>
+        ) : null}
+      </span>
+    );
+  }
+  if (status === "needs_review") return <span className="text-table font-medium text-warning-ink">Review</span>;
+  if (status === "failed") return <span className="text-table text-danger-ink" title="AI qualification failed">AI failed</span>;
   return <span className="text-ink-disabled">—</span>;
 }

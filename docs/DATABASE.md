@@ -4,7 +4,7 @@ PostgreSQL 16. Tables are created by SQL migrations in
 `backend/migrations/versions/` (applied automatically by `make up`, or with
 `make migrate`). Python classes describing them are in `backend/app/models/`.
 
-_Last updated: Phase 4 (26 Dec 2026)_
+_Last updated: Phase 5 (26 Dec 2026)_
 
 ## Conventions
 
@@ -96,6 +96,16 @@ the foreign key).
 | `lost_details` | text ≤ 500 | Optional note next to the Lost reason. |
 
 Index `ix_leads_stage_position (stage_id, position)` keeps column queries fast.
+
+## Phase 5 tables (migration 0005)
+
+| Table | What it holds |
+|---|---|
+| `ai_agent_configs` | One per organization: business info for prompts, qualification instructions, required fields, scoring weights, priority bands and budget range, confidence threshold, provider/model/temperature/timeout, auto-qualify switch, `version` |
+| `ai_tasks` | Every AI job: type, lead, status (queued/running/succeeded/needs_review/failed), attempts, model, prompt version, input hash, shortened raw answer, parsed answer, sanitized error, duration. A unique index allows only one open qualification per lead |
+| `lead_qualifications` | Every result (history kept, append-only): extracted facts, field confidences, confidence, score, score breakdown, priority, summary, missing info, next action, review reasons |
+
+`leads.qualification_status` now moves through `pending → processing → completed / needs_review / failed`.
 
 ## Database roles
 

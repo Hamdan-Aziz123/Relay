@@ -1,7 +1,7 @@
 # Relay — Implementation Progress
 
 Statuses: **Completed · In Progress · Pending · Blocked · Tested · Not Yet Tested**
-Full plan: [`../../RELAY_IMPLEMENTATION_PLAN.md`](../../RELAY_IMPLEMENTATION_PLAN.md)
+Full plan: [`RELAY_IMPLEMENTATION_PLAN.md`](RELAY_IMPLEMENTATION_PLAN.md)
 
 _Last updated: 2026-12-26_
 
@@ -13,8 +13,8 @@ _Last updated: 2026-12-26_
 | 1 | Foundation, design system, app shell | **Completed · Not Yet Tested** | All code written and statically checked; full install/build/test needs your Mac (Phase 0) or GitHub CI |
 | 2 | Auth, organizations, roles, team | **Completed · Partly tested** | Migration + row-level security verified on PostgreSQL 16; app tests written, not run. D1–D3 defaults applied |
 | 3 | Lead capture, deduplication, leads | **Completed · Partly tested** | Migration, RLS, concurrency pattern verified on PostgreSQL 16; app tests written, not run. D7, D9, D12 defaults applied |
-| 4 | CRM pipeline | **Completed · Partly tested** | Migration verified; rules unit-tested; API tests written — run `make test`. See phases/PHASE_4.md |
-| 5 | Background jobs + AI qualification | Pending | Includes model benchmark on your Mac |
+| 4 | CRM pipeline | **Completed · Tested** | `make test` green on your Mac (115 backend, 62 frontend). See phases/PHASE_4.md |
+| 5 | Background jobs + AI qualification | **Completed · Partly tested** | Unit tests pass; DB tests + benchmark + live Ollama check on your Mac. See phases/PHASE_5.md, AI_INTEGRATION.md |
 | 6 | Inbox, AI drafting, approval, Mailpit | Pending | |
 | 7 | Calendar & meetings | Pending | |
 | 8 | Workflow engine & builder | Pending | |

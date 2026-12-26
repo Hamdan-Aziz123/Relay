@@ -73,6 +73,15 @@ class Settings(BaseSettings):
 
     # --- Ollama (local AI runtime, runs natively on the Mac) -------------------
     ollama_base_url: str = "http://localhost:11434"
+    # Model used until an Admin picks another one on the AI Agent page.
+    ai_default_model: str = "llama3.2:3b"
+    # ollama = the real local model; rules = a simple built-in extractor
+    # (no AI at all) for demos on machines without Ollama.
+    ai_provider: Literal["ollama", "rules"] = "ollama"
+    ai_connect_timeout_seconds: float = Field(default=5.0, gt=0)
+    # celery = AI jobs go to the worker (normal)
+    # off    = nothing is queued; tests call the job function directly
+    ai_task_mode: Literal["celery", "off"] = "celery"
 
     # --- Email (Mailpit in development) ---------------------------------------
     smtp_host: str = "localhost"

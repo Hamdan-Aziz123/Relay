@@ -71,6 +71,7 @@ testpaths = ["tests"]
 addopts = "-ra"
 markers = [
     "integration: needs the real Docker services (PostgreSQL, Redis, Mailpit). Run with `make test-integration`.",
+    "ollama: needs Ollama running on your Mac with the configured model. Run with `make test-ollama`.",
 ]
 
 # ---------------------------------------------------------------- Bandit (security lint)

@@ -5,6 +5,7 @@ The tables themselves are created by the SQL migrations in migrations/versions;
 these classes describe them to Python. docs/DATABASE.md explains each table.
 """
 
+from app.models.ai import AIAgentConfig, AITask, LeadQualification
 from app.models.audit import AuditLog
 from app.models.crm import (
     Activity,
@@ -29,12 +30,15 @@ from app.models.identity import (
 )
 
 __all__ = [
+    "AIAgentConfig",
+    "AITask",
     "Activity",
     "AuditLog",
     "Event",
     "Inquiry",
     "Invitation",
     "Lead",
+    "LeadQualification",
     "Note",
     "Notification",
     "Organization",

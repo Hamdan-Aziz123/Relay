@@ -2,8 +2,9 @@
 
 Events ("lead.created", "inquiry.received", ...) are written in the same
 transaction as the change they describe, so an event exists if and only if the
-change was saved. Phase 5 adds the dispatcher that turns them into automation
-runs; the full list is in the implementation plan, Part 6.8.
+change was saved. The dispatcher (ai_task_service.dispatch_events) turns them
+into work: AI qualification now, automation runs in Phase 8. The full list is
+in the implementation plan, Part 6.8.
 
 Notifications are shown in the bell menu from Phase 9; they are recorded now so
 nothing is lost.
@@ -15,12 +16,26 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.database import run_after_commit
 from app.core.permissions import permissions_for
 from app.models import Event, Notification, OrganizationMembership
+from app.workers import queue
+
+# Events that should be handled right away instead of waiting for the next
+# 5-second dispatcher run (a new lead should start AI qualification at once).
+IMMEDIATE_EVENTS = frozenset({"lead.created"})
 
 
 def emit(db: Session, organization_id: uuid.UUID, event_type: str, payload: dict[str, Any]) -> None:
     db.add(Event(organization_id=organization_id, type=event_type, payload=payload))
+    if event_type in IMMEDIATE_EVENTS and not db.info.get("dispatch_queued"):
+        db.info["dispatch_queued"] = True
+
+        def _send() -> None:
+            db.info.pop("dispatch_queued", None)
+            queue.enqueue_event_dispatch()
+
+        run_after_commit(db, _send)
 
 
 def notify(

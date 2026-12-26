@@ -7,11 +7,11 @@ and a separate Celery *worker* process picks it up and does the work.
 
 - Broker = Redis: the mailbox where jobs wait.
 - Worker  = `celery ... worker`: takes jobs from the mailbox and runs them.
-- Beat    = `celery ... beat`: a clock that adds scheduled jobs (from Phase 3 on).
+- Beat    = `celery ... beat`: a clock that adds scheduled jobs.
 
-Two queues are prepared now:
-- "default": emails, notifications, workflow steps.
-- "ai":      AI tasks, run one at a time because they use the whole CPU.
+Two queues, each with its own worker container (docker-compose.yml):
+- "default": emails, the event dispatcher, later workflow steps (worker).
+- "ai":      AI tasks, run one at a time because they use the whole CPU (worker-ai).
 """
 
 from celery import Celery
@@ -43,5 +43,11 @@ celery_app.conf.update(
     broker_connection_retry_on_startup=True,
     # Results of Relay jobs are stored in PostgreSQL by the code itself, not here.
     task_ignore_result=True,
-    beat_schedule={},  # scheduled jobs are added from Phase 3 onwards
+    task_routes={"ai.*": {"queue": "ai"}},
+    beat_schedule={
+        # The outbox dispatcher. New leads also trigger it at once; this run
+        # catches anything missed (e.g. Redis was restarting).
+        "dispatch-events": {"task": "events.dispatch", "schedule": 5.0},
+        "sweep-stale-ai-tasks": {"task": "ai.sweep_stale", "schedule": 300.0},
+    },
 )

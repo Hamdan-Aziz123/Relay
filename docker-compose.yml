@@ -22,6 +22,8 @@ x-backend-env: &backend-env
   DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-relay}:${POSTGRES_PASSWORD:-relay}@postgres:5432/${POSTGRES_DB:-relay}
   REDIS_URL: redis://redis:6379/0
   OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+  AI_DEFAULT_MODEL: ${AI_DEFAULT_MODEL:-llama3.2:3b}
+  AI_PROVIDER: ${AI_PROVIDER:-ollama}
   SMTP_HOST: mailpit
   SMTP_PORT: "1025"
   CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
@@ -105,11 +107,19 @@ services:
 
   worker:
     <<: *backend-base
-    # "default" queue: emails, workflow steps. "ai" queue: AI tasks.
+    # "default" queue: emails, the event dispatcher, later workflow steps.
     command: >
       celery -A app.workers.celery_app worker
-      --queues default,ai --concurrency 2 --loglevel INFO
+      --queues default --concurrency 2 --loglevel INFO
       --hostname relay-worker@%h
+
+  worker-ai:
+    <<: *backend-base
+    # "ai" queue: one AI job at a time, because a local model uses the whole CPU.
+    command: >
+      celery -A app.workers.celery_app worker
+      --queues ai --concurrency 1 --loglevel INFO
+      --hostname relay-ai@%h
 
   beat:
     <<: *backend-base
