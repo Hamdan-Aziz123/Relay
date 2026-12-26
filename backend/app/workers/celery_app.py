@@ -49,5 +49,6 @@ celery_app.conf.update(
         # catches anything missed (e.g. Redis was restarting).
         "dispatch-events": {"task": "events.dispatch", "schedule": 5.0},
         "sweep-stale-ai-tasks": {"task": "ai.sweep_stale", "schedule": 300.0},
+        "send-meeting-reminders": {"task": "calendar.send_reminders", "schedule": 60.0},
     },
 )

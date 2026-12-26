@@ -168,3 +168,22 @@ leave Relay it must be submitted, approved by a person allowed to approve (the
 approval row records who, when and which version), and then sent by the worker,
 which checks that approval again and uses a unique idempotency key so a retry
 can never send twice.
+
+## 10. Calendar (Phase 7)
+
+- **Relay's own calendar** is the only active provider. `app/integrations/calendar/base.py`
+  lists Google and Outlook as "Coming later" so the adapter shape is ready.
+- **Two layers of conflict protection.** `calendar_service` checks for overlaps first
+  (to give a friendly message and a suggested free time). The database
+  exclusion constraint is the final guard for races; its error is turned into the
+  same friendly 409.
+- **Time zones.** The database stores UTC. Working hours are checked in the
+  organization's time zone (`Asia/Karachi` by default). The browser draws the
+  calendar in that same zone (`lib/tz.ts`), not the laptop's zone.
+- **Reminders.** Rows in `meeting_reminders`; Celery Beat runs
+  `calendar.send_reminders` every 60 s. Due rows are locked and marked sent in the
+  same transaction, so a reminder is never sent twice.
+- **Customer emails** (confirmation / new time / cancelled / reminder) use fixed
+  templates, not AI, and go out after the database commit through the email
+  adapter (Mailpit in development).
+- **.ics** files are built by hand (RFC 5545) in `integrations/calendar/ics.py`.

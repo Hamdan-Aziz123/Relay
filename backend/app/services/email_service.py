@@ -119,3 +119,56 @@ def password_reset_email(*, to: str, reset_url: str, valid_minutes: int) -> Emai
     return EmailMessage(
         to=to, subject=subject, text=text, html=_layout(subject, body), kind="password_reset"
     )
+
+
+_MEETING_SUBJECTS = {
+    "confirmation": "Confirmed: {title}",
+    "rescheduled": "New time: {title}",
+    "cancelled": "Cancelled: {title}",
+    "reminder": "Reminder: {title} tomorrow",
+}
+_MEETING_INTROS = {
+    "confirmation": "your {what} is booked.",
+    "rescheduled": "your {what} has moved to a new time.",
+    "cancelled": "your {what} has been cancelled.",
+    "reminder": "a reminder of your upcoming {what}.",
+}
+
+
+def meeting_email(
+    *,
+    kind: str,
+    to: str,
+    customer_name: str,
+    organization_name: str,
+    title: str,
+    what: str,
+    when_text: str,
+    location: str | None,
+    host_name: str,
+    reason: str | None = None,
+) -> EmailMessage:
+    """Meeting emails to customers. Written by Relay's templates, not by AI, so they
+    don't need approval (AI Agent → Calendar settings can switch them off)."""
+    subject = _MEETING_SUBJECTS[kind].format(title=title)
+    intro = _MEETING_INTROS[kind].format(what=what)
+    details = [f"When: {when_text}", f"With: {host_name}, {organization_name}"]
+    if location:
+        details.append(f"Where: {location}")
+    if reason:
+        details.append(f"Reason: {reason}")
+    text = (
+        f"Dear {customer_name},\n\nThis is {organization_name}: {intro}\n\n"
+        + "\n".join(details)
+        + "\n\nIf the time doesn't suit you, simply reply to this email.\n\n"
+        + f"Kind regards,\n{host_name}\n{organization_name}"
+    )
+    body = (
+        f"<p>Dear {html.escape(customer_name)},</p>"
+        f"<p>This is {html.escape(organization_name)}: {html.escape(intro)}</p>"
+        + "".join(f"<p style='margin:4px 0'>{html.escape(line)}</p>" for line in details)
+        + "<p style='color:#475569'>If the time doesn't suit you, simply reply to this email.</p>"
+    )
+    return EmailMessage(
+        to=to, subject=subject, text=text, html=_layout(subject, body), kind=f"meeting_{kind}"
+    )

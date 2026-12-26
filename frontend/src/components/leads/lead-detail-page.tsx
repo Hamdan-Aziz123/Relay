@@ -44,6 +44,8 @@ import {
   TabsTrigger,
 } from "@/components/ui/overlays";
 import { QualificationCard } from "@/components/ai/qualification-card";
+import { LeadMeetings } from "@/components/calendar/lead-meetings";
+import { ScheduleDialog } from "@/components/calendar/schedule-dialog";
 import { Card, CardHeader, Eyebrow, Skeleton } from "@/components/ui/surfaces";
 import { useDirectory } from "@/hooks/use-workspace-data";
 import { formatDate, formatDateTime, formatRelative } from "@/lib/dates";
@@ -77,6 +79,7 @@ export function LeadDetailPage({ leadId }: { leadId: string }) {
   const queryClient = useQueryClient();
   const lead = useQuery({ queryKey: ["leads", "detail", leadId], queryFn: () => getLead(leadId) });
   const [editing, setEditing] = useState(false);
+  const [scheduling, setScheduling] = useState(false);
   const [tab, setTab] = useState("overview");
   const [confirm, setConfirm] = useState<"archive" | "delete" | null>(null);
 
@@ -169,6 +172,11 @@ export function LeadDetailPage({ leadId }: { leadId: string }) {
             </Button>
           ) : null}
           {perms.can_edit ? (
+            <Button variant="secondary" onClick={() => setScheduling(true)}>
+              <CalendarClock aria-hidden="true" /> Schedule
+            </Button>
+          ) : null}
+          {perms.can_edit ? (
             <Button variant="secondary" onClick={() => setEditing(true)}>
               <Pencil aria-hidden="true" /> Edit
             </Button>
@@ -233,6 +241,7 @@ export function LeadDetailPage({ leadId }: { leadId: string }) {
                 <TabsTrigger value="activity">Activity</TabsTrigger>
                 <TabsTrigger value="inquiries">Inquiries · {data.inquiry_count}</TabsTrigger>
                 <TabsTrigger value="notes">Notes · {data.note_count}</TabsTrigger>
+                <TabsTrigger value="meetings">Meetings</TabsTrigger>
               </TabsList>
               <div className="p-5">
                 <TabsContent value="overview">
@@ -247,6 +256,9 @@ export function LeadDetailPage({ leadId }: { leadId: string }) {
                 <TabsContent value="notes">
                   <NotesPanel leadId={leadId} />
                 </TabsContent>
+                <TabsContent value="meetings">
+                  <LeadMeetings leadId={leadId} />
+                </TabsContent>
               </div>
             </Tabs>
           </Card>
@@ -255,6 +267,12 @@ export function LeadDetailPage({ leadId }: { leadId: string }) {
       </div>
 
       <LeadFormDrawer open={editing} onOpenChange={setEditing} lead={data} />
+      <ScheduleDialog
+        open={scheduling}
+        onOpenChange={setScheduling}
+        lead={{ id: data.id, full_name: data.full_name }}
+        onSaved={() => setTab("meetings")}
+      />
       <ConfirmDialog
         open={confirm === "archive"}
         onOpenChange={(open) => !open && setConfirm(null)}

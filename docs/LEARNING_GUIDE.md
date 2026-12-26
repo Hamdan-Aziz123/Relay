@@ -240,3 +240,26 @@ being sent, so editing after approval needs a new approval.
 ### Threading emails
 Every email has a `Message-ID`. A reply carries `In-Reply-To: <that id>`, which is how
 Relay puts the customer's answer into the right conversation.
+
+## Phase 7 concepts
+
+**Database constraint vs app check.** The app checks for clashes first so it can
+say "Busy — try 16:30". But two requests can pass that check at the same instant.
+The `EXCLUDE` constraint is checked by PostgreSQL inside the insert itself, so
+only one can win. Rule: *app checks are for nice messages, DB constraints are for truth.*
+
+**Time zones.** Store UTC, show local. "10:00 in Lahore" is `05:00Z`. We always
+send times with an offset (`+05:00`) and the API refuses times without one.
+
+**Buffer.** `blocked_until = ends_at + buffer`. The buffer is travel/prep time and
+is part of the clash check.
+
+**Optimistic locking (`sequence`).** Every change bumps `sequence`. The edit
+request must send the number it saw; if someone else changed the meeting
+meanwhile, you get 409 instead of silently overwriting.
+
+**Celery Beat.** A clock that puts a job on the queue every N seconds
+(here: send due reminders every minute). The worker does the job.
+
+**.ics files.** A plain-text calendar format every calendar app understands.
+Open one in macOS Calendar to import a meeting.

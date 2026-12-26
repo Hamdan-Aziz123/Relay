@@ -5,6 +5,7 @@ from fastapi import APIRouter
 from app.api.routes import (
     ai,
     auth,
+    calendar,
     health,
     inbox,
     invitations,
@@ -28,3 +29,4 @@ api_router.include_router(public.router)
 api_router.include_router(pipeline.router)
 api_router.include_router(ai.router)
 api_router.include_router(inbox.router)
+api_router.include_router(calendar.router)

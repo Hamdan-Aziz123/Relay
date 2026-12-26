@@ -16,7 +16,7 @@ _Last updated: 2026-12-26_
 | 4 | CRM pipeline | **Completed · Tested** | `make test` green on your Mac (115 backend, 62 frontend). See phases/PHASE_4.md |
 | 5 | Background jobs + AI qualification | **Completed · Partly tested** | Unit tests pass; DB tests + benchmark + live Ollama check on your Mac. See phases/PHASE_5.md, AI_INTEGRATION.md |
 | 6 | Inbox, AI drafting, approval, Mailpit | **Completed · Partly tested** | Unit tests pass; DB tests + browser/Mailpit check on your Mac. See phases/PHASE_6.md |
-| 7 | Calendar & meetings | Pending | |
+| 7 | Calendar & meetings | **Completed · Partly tested** | Migration + double-booking constraint verified on PostgreSQL 16; time-zone + .ics unit tests pass; DB tests + browser/Mailpit check on your Mac. See phases/PHASE_7.md |
 | 8 | Workflow engine & builder | Pending | |
 | 9 | AI Agent, dashboard, settings, notifications | Pending | |
 | 10 | Remaining features (CSV import, ⌘K, …) | Pending | |

@@ -6,6 +6,7 @@
 - `ai.qualify_lead`: runs one AI qualification (queue "ai", one at a time).
 - `ai.generate_draft`, `ai.summarize_conversation`, `ai.analyze_sentiment`: inbox AI jobs.
 - `email.send_outbound`: sends one approved customer email, exactly once.
+- `calendar.send_reminders`: meeting reminders that are due (every minute).
 - `ai.sweep_stale`: re-queues AI tasks / emails whose worker disappeared (every 5 min).
 """
 
@@ -19,7 +20,7 @@ from app.core.config import get_settings
 from app.core.database import SessionLocal
 from app.integrations.email.message import EmailMessage
 from app.integrations.email.smtp import send_via_smtp
-from app.services import ai_task_service
+from app.services import ai_task_service, calendar_service
 from app.services.draft_service import deliver_outbound
 from app.workers.celery_app import celery_app
 
@@ -88,6 +89,12 @@ def send_outbound(self: Any, outbound_id: str) -> str:
     if status == "retry":
         raise self.retry(countdown=min(300, 10 * 2**self.request.retries))
     return status
+
+
+@celery_app.task(name="calendar.send_reminders")
+def send_meeting_reminders() -> int:
+    with SessionLocal() as db:
+        return calendar_service.send_due_reminders(db)
 
 
 @celery_app.task(name="ai.sweep_stale")

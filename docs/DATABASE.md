@@ -120,6 +120,27 @@ Index `ix_leads_stage_position (stage_id, position)` keeps column queries fast.
 `ai_agent_configs` gained: `email_signature`, `response_length`, `require_email_approval`,
 `agents_can_self_approve`, `analyze_sentiment`.
 
+## Phase 7 tables (calendar)
+
+| Table | What it stores |
+|---|---|
+| `calendar_settings` | One row per organization: working days, hours, buffer, default length, reminder timings, customer emails on/off |
+| `meetings` | Site visits, calls, proposal meetings, internal meetings. `blocked_until` = end + buffer. `sequence` goes up on every change (used for safe editing and in .ics files) |
+| `meeting_reminders` | Planned reminders (`customer_email`, `host_in_app`) with `send_at` and `status` |
+| `meeting_history` | Who scheduled, rescheduled, cancelled, confirmed, completed (append-only: `relay_app` cannot UPDATE/DELETE) |
+
+**The database itself refuses double bookings.** `meetings` has
+
+```sql
+EXCLUDE USING gist (host_membership_id WITH =,
+                    tstzrange(starts_at, blocked_until, '[)') WITH &&)
+WHERE (status <> 'cancelled')
+```
+
+Meaning: for the same host, two active meetings (including the buffer) may not
+overlap. It needs the `btree_gist` extension (created by migration 0007). Even if
+two people click "Schedule" at the same moment, only one row gets in.
+
 ## Database roles
 
 | Role | Used by | Can |

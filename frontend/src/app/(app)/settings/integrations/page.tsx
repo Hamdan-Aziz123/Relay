@@ -5,6 +5,7 @@ import { CircleCheck, CircleX, Mail, ShieldAlert, Sparkles, WifiOff } from "luci
 import Link from "next/link";
 import { toast } from "sonner";
 
+import { CalendarSettingsCard } from "@/components/calendar/calendar-settings-card";
 import { SettingsPage } from "@/components/settings/settings-page";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Badge } from "@/components/ui/badge";
@@ -14,7 +15,7 @@ import { useCurrentUser } from "@/hooks/use-current-user";
 import { getAIStatus } from "@/services/ai";
 import { sendTestEmail } from "@/services/inbox";
 
-/** Integrations board (Phase 6 part): local AI (Ollama) and email (Mailpit). */
+/** Integrations board: local AI (Ollama), email (Mailpit) and the calendar. */
 export default function IntegrationsPage() {
   const { can } = useCurrentUser();
   const allowed = can("integrations.manage");
@@ -85,6 +86,7 @@ export default function IntegrationsPage() {
             <Link href="/ai-agent">AI Agent settings</Link>
           </Button>
         </Card>
+        <CalendarSettingsCard canEdit={can("org.settings")} />
       </div>
     </SettingsPage>
   );

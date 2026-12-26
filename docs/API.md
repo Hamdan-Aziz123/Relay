@@ -96,3 +96,21 @@ answers 404.
 | `POST /drafts/{id}/retry-send` | writer or approver | After a failed send |
 | `POST /dev/inbound-email` | org.settings, not production | Customer reply simulator |
 | `POST /integrations/email/test` | integrations.manage | Test email to yourself |
+
+## Calendar (Phase 7)
+
+All times are ISO-8601 **with a time zone** (e.g. `2027-01-04T15:00:00+05:00`).
+Agents see and manage meetings they host or for leads they own; managers see all.
+
+| Endpoint | Permission | Notes |
+|---|---|---|
+| `GET /calendar/settings` | meetings.view | Working hours, buffer, reminders, providers |
+| `PATCH /calendar/settings` | org.settings | Audited |
+| `GET /calendar/availability?date&host_id&duration` | meetings.view | Busy blocks + free slots for one day |
+| `GET /calendar/export.ics?from&to&host_id` | meetings.view | Download meetings as an .ics file |
+| `GET /meetings?from&to&host_id&type&status&lead_id` | meetings.view | Range ≤ 100 days |
+| `POST /meetings` | meetings.manage | 201. 409 `MEETING_CONFLICT` (with `fields.suggested_start`), 422 `MEETING_IN_PAST`, 422 `OUTSIDE_WORKING_HOURS` (managers may override) |
+| `GET /meetings/{id}` | meetings.view | Detail with reminders + history |
+| `GET /meetings/{id}.ics` | meetings.view | One meeting as .ics |
+| `PATCH /meetings/{id}` | meetings.manage | Reschedule / confirm / complete. Send `sequence`; stale → 409 |
+| `POST /meetings/{id}/cancel` | meetings.manage | Reason required |

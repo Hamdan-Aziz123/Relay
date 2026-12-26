@@ -7,6 +7,7 @@ these classes describe them to Python. docs/DATABASE.md explains each table.
 
 from app.models.ai import AIAgentConfig, AITask, LeadQualification
 from app.models.audit import AuditLog
+from app.models.calendar import CalendarSettings, Meeting, MeetingHistory, MeetingReminder
 from app.models.crm import (
     Activity,
     Event,
@@ -36,6 +37,7 @@ __all__ = [
     "Activity",
     "Approval",
     "AuditLog",
+    "CalendarSettings",
     "Conversation",
     "EmailDraft",
     "Event",
@@ -43,6 +45,9 @@ __all__ = [
     "Invitation",
     "Lead",
     "LeadQualification",
+    "Meeting",
+    "MeetingHistory",
+    "MeetingReminder",
     "Message",
     "Note",
     "Notification",
