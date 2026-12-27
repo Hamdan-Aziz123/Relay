@@ -1,6 +1,7 @@
 import { Check, Sparkles } from "lucide-react";
 
 import { RelayLogo } from "@/components/layout/relay-logo";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 
 /**
  * Sign-in / sign-up layout from the Login and Signup boards: navy brand panel
@@ -30,7 +31,7 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
           <h2 className="text-[30px] font-semibold leading-tight tracking-[-0.01em]">
             Turn every inquiry into an opportunity.
           </h2>
-          <p className="mt-3 text-body text-border-strong">
+          <p className="mt-3 text-body text-sidebar-ink">
             The AI sales workspace for real estate agencies, service businesses and sales teams.
           </p>
           <ul className="mt-6 flex flex-col gap-3 text-body">
@@ -52,7 +53,7 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
           aria-hidden="true"
           className="max-w-[440px] rounded-card border border-white/10 bg-white/[0.06] p-4 text-table"
         >
-          <div className="flex items-center justify-between text-label text-border-strong">
+          <div className="flex items-center justify-between text-label text-sidebar-ink">
             <span>Example · New inquiry · Website</span>
             <span className="inline-flex items-center gap-1 rounded-full bg-ai/30 px-2 py-0.5 text-[#E9D5FF]">
               <Sparkles className="size-3" /> AI processing
@@ -61,11 +62,12 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
           <p className="mt-2 text-white/90">
             “I want to buy a 2-bedroom apartment in Lahore. My budget is 2 crore. I want to move within 3 months.”
           </p>
-          <p className="mt-2 text-label text-border-strong">Purchase · PKR 2 Cr · Lahore · 3 months</p>
+          <p className="mt-2 text-label text-sidebar-ink">Purchase · PKR 2 Cr · Lahore · 3 months</p>
         </div>
-        <p className="mt-auto text-label text-ink-disabled">© 2026 Relay · Runs on your own infrastructure</p>
+        <p className="mt-auto text-label text-sidebar-muted">© 2026 Relay · Runs on your own infrastructure</p>
       </section>
-      <main className="flex min-h-screen flex-[1_1_480px] items-center justify-center px-6 py-12">
+      <main className="relative flex min-h-screen flex-[1_1_480px] items-center justify-center px-6 py-12">
+        <ThemeToggle className="absolute right-4 top-4" />
         <div className="w-full max-w-[400px]">
           <div className="mb-8 flex items-center gap-2.5 lg:hidden">
             <RelayLogo size={32} />

@@ -17,7 +17,7 @@ export function MobileNav({ open, onOpenChange }: { open: boolean; onOpenChange:
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-[rgba(15,23,42,0.45)] md:hidden" />
+        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-backdrop md:hidden" />
         <DialogPrimitive.Content className="fixed inset-y-0 left-0 z-50 md:hidden" aria-describedby={undefined}>
           <DialogPrimitive.Title className="sr-only">Menu</DialogPrimitive.Title>
           <Sidebar collapsed={false} onToggle={() => onOpenChange(false)} mobile />

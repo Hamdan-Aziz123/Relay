@@ -307,7 +307,7 @@ function Banner({ tone, children }: { tone: "amber" | "slate"; children: React.R
       role="status"
       className={cn(
         "mb-4 flex items-start gap-2 rounded-control border px-3 py-2.5 text-table",
-        tone === "amber" ? "border-[#fde68a] bg-warning-bg text-warning-ink" : "border-border bg-subtle text-ink-secondary",
+        tone === "amber" ? "border-warning-border bg-warning-bg text-warning-ink" : "border-border bg-subtle text-ink-secondary",
       )}
     >
       <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />

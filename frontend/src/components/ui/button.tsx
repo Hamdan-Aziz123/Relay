@@ -15,12 +15,12 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: "border-primary bg-primary text-white hover:border-primary-hover hover:bg-primary-hover",
+        primary: "border-primary-fill bg-primary-fill text-white hover:border-primary-fill-hover hover:bg-primary-fill-hover",
         secondary: "border-border bg-surface text-ink hover:bg-canvas",
         ghost: "border-transparent bg-transparent text-ink-secondary hover:bg-subtle",
-        ai: "border-ai bg-ai text-white hover:border-ai-hover hover:bg-ai-hover",
-        "ai-soft": "border-ai-border bg-ai-tint text-ai-ink hover:bg-[#ede0ff]",
-        destructive: "border-danger bg-danger text-white hover:border-danger-hover hover:bg-danger-hover",
+        ai: "border-ai-fill bg-ai-fill text-white hover:border-ai-fill-hover hover:bg-ai-fill-hover",
+        "ai-soft": "border-ai-border bg-ai-tint text-ai-ink hover:bg-ai-tint-hover",
+        destructive: "border-danger-fill bg-danger-fill text-white hover:border-danger-fill-hover hover:bg-danger-fill-hover",
         "destructive-outline": "border-danger-border bg-surface text-danger-ink hover:bg-danger-bg",
       },
       size: {

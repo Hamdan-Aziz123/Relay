@@ -71,7 +71,7 @@ function Banner({ tone, icon, children }: { tone: "danger" | "warning"; icon: Re
       className={
         tone === "danger"
           ? "flex items-start gap-2 border-b border-danger-border bg-danger-bg px-6 py-2 text-table text-danger-ink [&_svg]:mt-0.5 [&_svg]:size-4 [&_svg]:shrink-0"
-          : "flex items-start gap-2 border-b border-[#fde68a] bg-warning-bg px-6 py-2 text-table text-warning-ink [&_svg]:mt-0.5 [&_svg]:size-4 [&_svg]:shrink-0"
+          : "flex items-start gap-2 border-b border-warning-border bg-warning-bg px-6 py-2 text-table text-warning-ink [&_svg]:mt-0.5 [&_svg]:size-4 [&_svg]:shrink-0"
       }
     >
       {icon}

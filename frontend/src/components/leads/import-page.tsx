@@ -146,7 +146,7 @@ export function ImportPage() {
             aria-current={index === step ? "step" : undefined}
             className={
               index === step
-                ? "rounded-full bg-primary px-3 py-1 text-label font-semibold text-white"
+                ? "rounded-full bg-primary-fill px-3 py-1 text-label font-semibold text-white"
                 : index < step
                   ? "rounded-full bg-success-bg px-3 py-1 text-label font-medium text-success-ink"
                   : "rounded-full bg-subtle px-3 py-1 text-label text-ink-muted"

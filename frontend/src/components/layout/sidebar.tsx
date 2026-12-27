@@ -36,7 +36,7 @@ export function Sidebar({
     <aside
       data-drawer={mobile ? "" : undefined}
       className={cn(
-        "flex shrink-0 flex-col gap-4 bg-navy px-3 py-4 text-white",
+        "flex shrink-0 flex-col gap-4 bg-navy px-3 py-4 text-white dark:border-r dark:border-white/[0.06]",
         mobile
           ? "h-full w-72 overflow-y-auto"
           : cn(
@@ -56,7 +56,7 @@ export function Sidebar({
           aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           aria-expanded={!collapsed}
           className={cn(
-            "ml-auto hidden cursor-pointer rounded-badge p-1.5 text-ink-disabled hover:bg-white/10 hover:text-white lg:flex",
+            "ml-auto hidden cursor-pointer rounded-badge p-1.5 text-sidebar-muted hover:bg-white/10 hover:text-white lg:flex",
             collapsed && "lg:ml-0",
           )}
         >
@@ -74,7 +74,7 @@ export function Sidebar({
 
       <div className="mt-auto flex flex-col gap-0.5">
         {showLabels ? (
-          <p className="hidden px-2.5 pb-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-disabled lg:block">
+          <p className="hidden px-2.5 pb-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-sidebar-muted lg:block">
             Developer
           </p>
         ) : null}
@@ -99,7 +99,7 @@ function NavLink({ item, pathname, showLabel }: { item: NavItem; pathname: strin
       aria-label={item.label}
       className={cn(
         "flex h-[38px] items-center gap-2.5 whitespace-nowrap rounded-control px-2.5 text-body font-medium",
-        active ? "bg-primary text-white" : "text-border-strong hover:bg-white/[0.08] hover:text-white",
+        active ? "bg-primary-fill text-white" : "text-sidebar-ink hover:bg-white/[0.08] hover:text-white",
         !showLabel && "justify-center",
       )}
     >

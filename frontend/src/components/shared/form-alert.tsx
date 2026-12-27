@@ -20,7 +20,7 @@ export function FormAlert({
     return (
       <div
         role="status"
-        className={cn("flex items-start gap-2 rounded-control border border-[#bbf7d0] bg-success-bg px-3 py-2.5 text-table text-success-ink", className)}
+        className={cn("flex items-start gap-2 rounded-control border border-success-border bg-success-bg px-3 py-2.5 text-table text-success-ink", className)}
       >
         <CheckCircle2 className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
         <span>{success}</span>

@@ -172,7 +172,7 @@ function Notice({ tone, icon, children }: { tone: "amber" | "red"; icon: React.R
       role="status"
       className={cn(
         "mb-4 flex items-start gap-2 rounded-control border px-3 py-2.5 text-table",
-        tone === "amber" ? "border-[#fde68a] bg-warning-bg text-warning-ink" : "border-[#fecaca] bg-danger-bg text-danger-ink",
+        tone === "amber" ? "border-warning-border bg-warning-bg text-warning-ink" : "border-danger-border bg-danger-bg text-danger-ink",
       )}
     >
       {icon}

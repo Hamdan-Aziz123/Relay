@@ -57,11 +57,11 @@ export function OrganizationSwitcher({ showLabels }: { showLabels: boolean }) {
             <>
               <span className="hidden min-w-0 flex-1 lg:block">
                 <span className="block truncate text-table font-semibold">{organization.name}</span>
-                <span className="block truncate text-label text-border-strong">
+                <span className="block truncate text-label text-sidebar-ink">
                   {organization.industry} · {me.role?.name}
                 </span>
               </span>
-              <ChevronsUpDown className="hidden size-4 shrink-0 text-border-strong lg:block" aria-hidden="true" />
+              <ChevronsUpDown className="hidden size-4 shrink-0 text-sidebar-ink lg:block" aria-hidden="true" />
             </>
           ) : null}
         </DropdownMenuTrigger>
@@ -77,7 +77,7 @@ export function OrganizationSwitcher({ showLabels }: { showLabels: boolean }) {
                   if (!current) switcher.mutate(choice.id);
                 }}
               >
-                <span className="flex size-7 shrink-0 items-center justify-center rounded-badge bg-[#ccfbf1] text-[11px] font-bold text-[#115e59]">
+                <span className="flex size-7 shrink-0 items-center justify-center rounded-badge bg-teal-tint text-[11px] font-bold text-teal-ink">
                   {initials(choice.name)}
                 </span>
                 <span className="min-w-0 flex-1">

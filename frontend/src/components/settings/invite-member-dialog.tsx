@@ -93,7 +93,7 @@ export function InviteMemberDialog({ open, onOpenChange }: { open: boolean; onOp
                     value={option.key}
                     checked={role === option.key}
                     onChange={() => setRole(option.key)}
-                    className="mt-1 accent-[#2563eb]"
+                    className="mt-1 accent-primary-fill"
                   />
                   <span>
                     <span className="block text-body font-medium">{option.name}</span>

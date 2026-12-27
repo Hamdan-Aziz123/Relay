@@ -37,7 +37,7 @@ export function UserCard({ showLabels }: { showLabels: boolean }) {
       onClick={() => void signOut()}
       disabled={signingOut}
       aria-label="Log out"
-      className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-badge text-border-strong hover:bg-white/10 hover:text-white disabled:opacity-50"
+      className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-badge text-sidebar-ink hover:bg-white/10 hover:text-white disabled:opacity-50"
     >
       <LogOut className="size-4" aria-hidden="true" />
     </button>
@@ -54,7 +54,7 @@ export function UserCard({ showLabels }: { showLabels: boolean }) {
         {showLabels ? (
           <span className="hidden min-w-0 lg:block">
             <span className="block truncate text-table font-semibold text-white">{me.user.full_name}</span>
-            <span className="block truncate text-label text-border-strong">{me.user.email}</span>
+            <span className="block truncate text-label text-sidebar-ink">{me.user.email}</span>
           </span>
         ) : null}
       </Link>

@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
  */
 
 const controlBase =
-  "w-full rounded-control border border-border-strong bg-surface text-body text-ink placeholder:text-ink-disabled transition-shadow focus-visible:border-primary focus-visible:shadow-[0_0_0_3px_#dbeafe] focus-visible:outline-none disabled:cursor-not-allowed disabled:border-border disabled:bg-subtle disabled:text-ink-disabled aria-[invalid=true]:border-danger";
+  "w-full rounded-control border border-border-strong bg-surface text-body text-ink placeholder:text-ink-disabled transition-shadow focus-visible:border-primary focus-visible:shadow-[0_0_0_3px_var(--color-focus-ring)] focus-visible:outline-none disabled:cursor-not-allowed disabled:border-border disabled:bg-subtle disabled:text-ink-disabled aria-[invalid=true]:border-danger";
 
 export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(
   ({ className, ...props }, ref) => (

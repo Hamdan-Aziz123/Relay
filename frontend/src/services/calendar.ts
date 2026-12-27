@@ -85,10 +85,10 @@ export const MEETING_STATUS_LABELS: Record<MeetingStatus, string> = {
 
 /** Colour per meeting type (left border / dot). */
 export const MEETING_TYPE_STYLES: Record<MeetingType, string> = {
-  site_visit: "border-l-[#16a34a] bg-success-bg",
+  site_visit: "border-l-success bg-success-bg",
   call: "border-l-primary bg-info-bg",
   proposal: "border-l-ai bg-ai-tint",
-  internal: "border-l-[#64748b] bg-subtle",
+  internal: "border-l-ink-muted bg-subtle",
 };
 
 function query(params: Record<string, string | undefined>): string {

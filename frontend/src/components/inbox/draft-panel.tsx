@@ -115,7 +115,7 @@ function Composer({
             aria-label="Internal note"
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            className="border-[#fde68a] bg-warning-bg/40"
+            className="border-warning-border bg-warning-bg/40"
           />
           <Button className="mt-2" variant="secondary" loading={addNote.isPending} disabled={!note.trim()} onClick={() => addNote.mutate()}>
             <StickyNote aria-hidden="true" /> Add note
@@ -148,7 +148,7 @@ function Composer({
           />
           <div className="flex flex-wrap gap-2">
             <Button
-              className="bg-ai text-white hover:bg-ai-hover"
+              className="bg-ai-fill text-white hover:bg-ai-fill-hover"
               loading={generate.isPending}
               disabled={noEmail}
               onClick={() => generate.mutate()}
@@ -282,7 +282,7 @@ function DraftCard({
       ) : null}
 
       {draft.status === "failed" && !sendFailed ? (
-        <div className="rounded-control border border-[#fecaca] bg-danger-bg px-3 py-3 text-table text-danger-ink">
+        <div className="rounded-control border border-danger-border bg-danger-bg px-3 py-3 text-table text-danger-ink">
           <p className="flex items-start gap-2">
             <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
             Couldn’t write a reply: {draft.error_message}
@@ -301,7 +301,7 @@ function DraftCard({
       ) : null}
 
       {sendFailed ? (
-        <div className="rounded-control border border-[#fecaca] bg-danger-bg px-3 py-3 text-table text-danger-ink">
+        <div className="rounded-control border border-danger-border bg-danger-bg px-3 py-3 text-table text-danger-ink">
           <p className="flex items-start gap-2">
             <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
             {draft.error_message}
@@ -313,7 +313,7 @@ function DraftCard({
       ) : null}
 
       {draft.status === "rejected" && lastDecision?.comment ? (
-        <p className="mb-3 rounded-control border border-[#fde68a] bg-warning-bg px-3 py-2 text-table text-warning-ink">
+        <p className="mb-3 rounded-control border border-warning-border bg-warning-bg px-3 py-2 text-table text-warning-ink">
           {lastDecision.decided_by?.full_name ?? "A manager"} asked for changes: “{lastDecision.comment}”
         </p>
       ) : null}

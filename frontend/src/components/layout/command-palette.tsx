@@ -141,7 +141,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-[rgba(15,23,42,0.45)]" />
+        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-backdrop" />
         <DialogPrimitive.Content
           className="fixed left-1/2 top-[12vh] z-50 w-[calc(100%-32px)] max-w-xl -translate-x-1/2 overflow-hidden rounded-modal border border-border bg-surface shadow-modal"
           onKeyDown={onKeyDown}

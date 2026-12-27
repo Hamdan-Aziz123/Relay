@@ -18,6 +18,7 @@ import { useCurrentUser } from "@/hooks/use-current-user";
 import { CommandPalette, useQuickActions } from "./command-palette";
 import { findNavItem, findSettingsItem } from "./nav-items";
 import { NotificationsBell } from "./notifications-bell";
+import { ThemeToggle } from "./theme-toggle";
 
 /** True while the person is typing somewhere (shortcuts must not fire then). */
 function isTyping(target: EventTarget | null): boolean {
@@ -30,7 +31,8 @@ function isTyping(target: EventTarget | null): boolean {
  *
  * Search (⌘K / Ctrl+K) opens the command menu (Phase 10). "New" quick-create
  * menu with one-key shortcuts: L lead, M meeting, W automation, N opens the
- * menu. The bell (Phase 9) shows notifications.
+ * menu. The bell (Phase 9) shows notifications. The sun / moon button switches
+ * light and dark mode.
  */
 export function AppHeader({ onOpenMenu }: { onOpenMenu?: () => void }) {
   const pathname = usePathname();
@@ -122,6 +124,7 @@ export function AppHeader({ onOpenMenu }: { onOpenMenu?: () => void }) {
             <Search aria-hidden="true" />
           </Button>
         ) : null}
+        <ThemeToggle />
         {hasOrganization ? <NotificationsBell /> : null}
         {actions.length ? (
           <DropdownMenu open={newOpen} onOpenChange={setNewOpen}>

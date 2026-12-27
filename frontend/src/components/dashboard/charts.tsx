@@ -92,8 +92,8 @@ export function Legend({ items }: { items: { label: string; dot: string; value?:
 const STAGE_BAR: Record<string, string> = {
   blue: "bg-primary",
   violet: "bg-ai",
-  cyan: "bg-[#0891b2]",
-  teal: "bg-[#0d9488]",
+  cyan: "bg-cyan",
+  teal: "bg-teal",
   amber: "bg-warning",
   green: "bg-success",
   slate: "bg-ink-muted",
@@ -120,7 +120,8 @@ export function PipelineBars({ stages }: { stages: { stage_id: string; name: str
   );
 }
 
-const DONUT_COLORS = ["#2563eb", "#7c3aed", "#0891b2", "#16a34a", "#d97706", "#db2777", "#64748b", "#0d9488", "#dc2626"];
+/** CSS variables from globals.css, so the donut follows light / dark mode. */
+const DONUT_COLORS = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `var(--chart-${n})`);
 
 export function Donut({ items }: { items: { label: string; count: number }[] }) {
   const total = items.reduce((sum, i) => sum + i.count, 0);
@@ -142,7 +143,7 @@ export function Donut({ items }: { items: { label: string; count: number }[] }) 
                   r={radius}
                   fill="none"
                   strokeWidth="18"
-                  stroke={DONUT_COLORS[index % DONUT_COLORS.length]}
+                  style={{ stroke: DONUT_COLORS[index % DONUT_COLORS.length] }}
                   strokeDasharray={`${length} ${circumference - length}`}
                   strokeDashoffset={-offset}
                   transform="rotate(-90 70 70)"

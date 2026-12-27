@@ -172,7 +172,7 @@ export function LeadFormDrawer({
             {(props) => <Input {...props} type="tel" placeholder="+92 300 1234567" value={form.phone} onChange={set("phone")} />}
           </Field>
           {match ? (
-            <div role="status" className="flex gap-2 rounded-control border border-[#fde68a] bg-warning-bg p-3 text-table text-warning-ink">
+            <div role="status" className="flex gap-2 rounded-control border border-warning-border bg-warning-bg p-3 text-table text-warning-ink">
               <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
               <p>
                 A lead with this {match.matched_by} already exists

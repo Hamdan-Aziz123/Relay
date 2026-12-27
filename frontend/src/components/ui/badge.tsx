@@ -14,9 +14,9 @@ const badgeVariants = cva(
     variants: {
       tone: {
         blue: "bg-info-bg text-info-ink",
-        violet: "bg-[#ede9fe] text-ai-ink",
+        violet: "bg-violet-tint text-violet-ink",
         ai: "bg-ai-tint text-ai-ink",
-        cyan: "bg-[#cffafe] text-[#0e7490]",
+        cyan: "bg-cyan-tint text-cyan-ink",
         amber: "bg-warning-bg text-warning-ink",
         green: "bg-success-bg text-success-ink",
         red: "bg-danger-bg text-danger-ink",

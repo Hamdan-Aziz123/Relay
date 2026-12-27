@@ -8,6 +8,11 @@
  */
 @import "tailwindcss";
 
+/* Dark mode: the `dark` class on <html> (set before the first paint by the script
+   in app/layout.tsx, changed by the theme menu in the header). `dark:` utilities
+   follow the class, not only the system setting. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   /* Font: Inter (loaded in app/layout.tsx), tabular numbers for metrics */
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
@@ -23,6 +28,37 @@
   --color-ai-border: #e9d5ff;
   --color-ai-ink: #6d28d9;
   --color-teal: #0d9488;
+  /* Solid fills that carry white text (buttons, active nav, counters). They stay
+     the same in dark mode so white text keeps its contrast; --color-primary etc.
+     get lighter in dark mode for text, links, borders and dots. */
+  --color-primary-fill: #2563eb;
+  --color-primary-fill-hover: #1d4ed8;
+  --color-ai-fill: #7c3aed;
+  --color-ai-fill-hover: #6d28d9;
+  --color-ai-tint-hover: #ede0ff;
+  --color-danger-fill: #dc2626;
+  --color-danger-fill-hover: #b91c1c;
+  --color-focus-ring: #dbeafe;
+
+  /* Sidebar and the sign-in brand panel (always dark navy) */
+  --color-sidebar-ink: #cbd5e1;
+  --color-sidebar-muted: #94a3b8;
+
+  /* Extra tints (badges, avatars, stage colours) */
+  --color-violet-tint: #ede9fe;
+  --color-violet-ink: #5b21b6;
+  --color-cyan: #0891b2;
+  --color-cyan-tint: #cffafe;
+  --color-cyan-ink: #0e7490;
+  --color-teal-tint: #ccfbf1;
+  --color-teal-ink: #115e59;
+  --color-pink-tint: #fce7f3;
+  --color-pink-ink: #9d174d;
+  --color-indigo-tint: #e0e7ff;
+  --color-indigo-ink: #3730a3;
+  --color-blue-ink: #1e40af;
+  --color-amber-ink: #92400e;
+  --color-backdrop: rgba(15, 23, 42, 0.45);
 
   /* Surfaces */
   --color-canvas: #f8fafc;
@@ -43,9 +79,11 @@
   --color-success: #16a34a;
   --color-success-bg: #dcfce7;
   --color-success-ink: #15803d;
+  --color-success-border: #bbf7d0;
   --color-warning: #d97706;
   --color-warning-bg: #fef3c7;
   --color-warning-ink: #b45309;
+  --color-warning-border: #fde68a;
   --color-danger: #dc2626;
   --color-danger-hover: #b91c1c;
   --color-danger-bg: #fee2e2;
@@ -54,6 +92,7 @@
   --color-info: #2563eb;
   --color-info-bg: #dbeafe;
   --color-info-ink: #1d4ed8;
+  --color-info-border: #bfdbfe;
 
   /* Radius: badges 6 · buttons/inputs 8 · cards 12 · modals 16 */
   --radius-badge: 6px;
@@ -79,6 +118,101 @@
   --text-table--line-height: 1.5;
   --text-label: 12px;
   --text-label--line-height: 1.5;
+}
+
+/* Chart series colours (read by inline SVG styles, so kept outside @theme). */
+:root {
+  color-scheme: light;
+  --chart-1: #2563eb;
+  --chart-2: #7c3aed;
+  --chart-3: #0891b2;
+  --chart-4: #16a34a;
+  --chart-5: #d97706;
+  --chart-6: #db2777;
+  --chart-7: #64748b;
+  --chart-8: #0d9488;
+  --chart-9: #dc2626;
+}
+
+/*
+ * Dark mode: the same token names with dark values, so every screen that uses
+ * tokens (all of them) switches. Text contrast on surfaces: ink 14:1,
+ * secondary 8.7:1, muted 6:1 (WCAG AA needs 4.5:1).
+ */
+.dark {
+  color-scheme: dark;
+
+  --color-navy: #0a1430;
+  --color-primary: #60a5fa;
+  --color-primary-hover: #93c5fd;
+  --color-primary-soft: #3b82f6;
+  --color-ai: #a78bfa;
+  --color-ai-hover: #c4b5fd;
+  --color-ai-tint: #251b45;
+  --color-ai-border: #43307a;
+  --color-ai-ink: #c4b5fd;
+  --color-ai-tint-hover: #30245a;
+  --color-focus-ring: #1e3a8a;
+
+  --color-canvas: #0b1120;
+  --color-surface: #111a2e;
+  --color-subtle: #182338;
+  --color-hover: #1a2a47;
+  --color-border: #26334a;
+  --color-border-strong: #3a4a63;
+
+  --color-ink: #e5ebf4;
+  --color-ink-label: #cdd6e3;
+  --color-ink-secondary: #aeb9c9;
+  --color-ink-muted: #8d9ab0;
+  --color-ink-disabled: #6b7891;
+
+  --color-success: #4ade80;
+  --color-success-bg: #0e2a1b;
+  --color-success-ink: #86efac;
+  --color-success-border: #1f5135;
+  --color-warning: #fbbf24;
+  --color-warning-bg: #2d2208;
+  --color-warning-ink: #fcd34d;
+  --color-warning-border: #5c4512;
+  --color-danger: #f87171;
+  --color-danger-hover: #fca5a5;
+  --color-danger-bg: #34121a;
+  --color-danger-border: #6a2230;
+  --color-danger-ink: #fca5a5;
+  --color-info: #60a5fa;
+  --color-info-bg: #13264a;
+  --color-info-ink: #93c5fd;
+  --color-info-border: #26457a;
+
+  --color-violet-tint: #241c47;
+  --color-violet-ink: #c4b5fd;
+  --color-cyan: #22d3ee;
+  --color-cyan-tint: #0b2f3a;
+  --color-cyan-ink: #67e8f9;
+  --color-teal-tint: #0b3330;
+  --color-teal-ink: #5eead4;
+  --color-pink-tint: #3a1530;
+  --color-pink-ink: #f9a8d4;
+  --color-indigo-tint: #1d2250;
+  --color-indigo-ink: #a5b4fc;
+  --color-blue-ink: #93c5fd;
+  --color-amber-ink: #fcd34d;
+  --color-backdrop: rgba(2, 6, 23, 0.7);
+
+  --shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-overlay: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --shadow-modal: 0 24px 48px rgba(0, 0, 0, 0.6);
+
+  --chart-1: #60a5fa;
+  --chart-2: #a78bfa;
+  --chart-3: #22d3ee;
+  --chart-4: #4ade80;
+  --chart-5: #fbbf24;
+  --chart-6: #f472b6;
+  --chart-7: #94a3b8;
+  --chart-8: #2dd4bf;
+  --chart-9: #f87171;
 }
 
 @layer base {

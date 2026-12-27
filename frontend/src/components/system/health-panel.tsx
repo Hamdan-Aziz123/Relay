@@ -84,7 +84,7 @@ export function HealthReportView({
         className={cn(
           "flex flex-wrap items-start justify-between gap-4",
           overall.tone === "red" && "border-danger-border",
-          overall.tone === "amber" && "border-[#fde68a]",
+          overall.tone === "amber" && "border-warning-border",
         )}
       >
         <div className="flex min-w-0 items-start gap-3">

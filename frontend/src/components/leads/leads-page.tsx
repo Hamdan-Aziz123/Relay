@@ -717,7 +717,7 @@ function FilterMenu({ label, count, children }: { label: string; count: number; 
       <DropdownMenuTrigger asChild>
         <Button variant="secondary" size="sm" className={cn(count > 0 && "border-primary text-primary")}>
           {label}
-          {count > 0 ? <span className="rounded-full bg-primary px-1.5 text-[11px] text-white">{count}</span> : null}
+          {count > 0 ? <span className="rounded-full bg-primary-fill px-1.5 text-[11px] text-white">{count}</span> : null}
           <ChevronDown aria-hidden="true" />
         </Button>
       </DropdownMenuTrigger>
@@ -879,7 +879,7 @@ function Pagination({ page, pageCount, onPage }: { page: number; pageCount: numb
             onClick={() => onPage(item)}
             className={cn(
               "h-8 min-w-8 cursor-pointer rounded-badge px-2 tabular",
-              item === page ? "bg-primary font-semibold text-white" : "hover:bg-subtle",
+              item === page ? "bg-primary-fill font-semibold text-white" : "hover:bg-subtle",
             )}
           >
             {item}

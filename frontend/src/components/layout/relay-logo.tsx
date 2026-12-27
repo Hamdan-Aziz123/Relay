@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 export function RelayLogo({ size = 32, className }: { size?: number; className?: string }) {
   return (
     <span
-      className={cn("flex shrink-0 items-center justify-center bg-primary", className)}
+      className={cn("flex shrink-0 items-center justify-center bg-primary-fill", className)}
       style={{ width: size, height: size, borderRadius: Math.round(size * 0.28) }}
     >
       <svg

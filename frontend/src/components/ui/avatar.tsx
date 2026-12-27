@@ -2,12 +2,12 @@ import { cn, initials } from "@/lib/utils";
 
 /** Initials avatars with the soft colour pairs from the board. */
 const PALETTE = [
-  "bg-[#dbeafe] text-[#1e40af]",
-  "bg-[#ede9fe] text-[#5b21b6]",
-  "bg-[#ccfbf1] text-[#115e59]",
-  "bg-[#fef3c7] text-[#92400e]",
-  "bg-[#fce7f3] text-[#9d174d]",
-  "bg-[#e0e7ff] text-[#3730a3]",
+  "bg-info-bg text-blue-ink",
+  "bg-violet-tint text-violet-ink",
+  "bg-teal-tint text-teal-ink",
+  "bg-warning-bg text-amber-ink",
+  "bg-pink-tint text-pink-ink",
+  "bg-indigo-tint text-indigo-ink",
 ];
 
 const SIZES = {
@@ -63,12 +63,12 @@ export function AvatarStack({ names, max = 4 }: { names: string[]; max?: number 
   return (
     <div className="flex">
       {shown.map((name, index) => (
-        <span key={name} className={cn("flex rounded-full border-2 border-white", index > 0 && "-ml-2")}>
+        <span key={name} className={cn("flex rounded-full border-2 border-surface", index > 0 && "-ml-2")}>
           <Avatar name={name} size="sm" />
         </span>
       ))}
       {extra > 0 ? (
-        <span className="-ml-2 flex size-8 items-center justify-center rounded-full border-2 border-white bg-subtle text-[11px] font-semibold text-ink-secondary">
+        <span className="-ml-2 flex size-8 items-center justify-center rounded-full border-2 border-surface bg-subtle text-[11px] font-semibold text-ink-secondary">
           +{extra}
         </span>
       ) : null}

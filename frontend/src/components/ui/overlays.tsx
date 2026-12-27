@@ -37,7 +37,7 @@ export function Tooltip({
         <TooltipPrimitive.Content
           side={side}
           sideOffset={6}
-          className="z-50 rounded-badge bg-ink px-2.5 py-1.5 text-label text-white"
+          className="z-50 rounded-badge bg-ink px-2.5 py-1.5 text-label text-surface"
         >
           {content}
         </TooltipPrimitive.Content>
@@ -173,7 +173,7 @@ export function Segmented<T extends string>({
           onClick={() => onChange(option)}
           className={cn(
             "h-7 cursor-pointer rounded-badge px-3 text-table font-medium",
-            option === value ? "bg-surface text-ink shadow-[0_1px_2px_rgba(15,23,42,.08)]" : "text-ink-muted",
+            option === value ? "bg-surface text-ink shadow-raised" : "text-ink-muted",
           )}
         >
           {option}
@@ -189,7 +189,7 @@ export const DialogTrigger = DialogPrimitive.Trigger;
 export const DialogClose = DialogPrimitive.Close;
 
 function Overlay() {
-  return <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-[rgba(15,23,42,0.45)]" />;
+  return <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-backdrop" />;
 }
 
 export function DialogContent({

@@ -310,7 +310,7 @@ export function ScheduleDialog({
           />
 
           {conflict ? (
-            <div role="alert" className="rounded-control border border-[#fecaca] bg-danger-bg px-3 py-2.5 text-table text-danger-ink">
+            <div role="alert" className="rounded-control border border-danger-border bg-danger-bg px-3 py-2.5 text-table text-danger-ink">
               <p className="flex items-start gap-2">
                 <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                 {conflict.message}
@@ -403,7 +403,7 @@ function AvailabilityStrip({
                 onClick={() => onPick(slot.starts_at)}
                 className={cn(
                   "cursor-pointer rounded-full border px-2.5 py-1 text-label font-medium",
-                  value === selected ? "border-primary bg-primary text-white" : "border-border text-ink-secondary hover:bg-subtle",
+                  value === selected ? "border-primary-fill bg-primary-fill text-white" : "border-border text-ink-secondary hover:bg-subtle",
                 )}
               >
                 {formatTime(slot.starts_at, tz)}

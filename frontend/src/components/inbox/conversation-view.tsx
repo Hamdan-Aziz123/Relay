@@ -142,7 +142,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
 function MessageBubble({ message, leadName }: { message: InboxMessage; leadName: string }) {
   if (message.direction === "internal_note") {
     return (
-      <li className="mx-auto w-full max-w-2xl rounded-control border border-[#fde68a] bg-warning-bg px-3 py-2 text-table">
+      <li className="mx-auto w-full max-w-2xl rounded-control border border-warning-border bg-warning-bg px-3 py-2 text-table">
         <p className="mb-1 flex items-center gap-1.5 text-label font-medium text-warning-ink">
           <StickyNote className="size-3" aria-hidden="true" /> Internal note · {message.author?.full_name ?? "Team"} ·{" "}
           {formatRelative(message.created_at)}
@@ -157,7 +157,7 @@ function MessageBubble({ message, leadName }: { message: InboxMessage; leadName:
       <article
         className={cn(
           "max-w-[85%] rounded-card border px-4 py-3 shadow-card",
-          inbound ? "border-border bg-surface" : "border-[#bfdbfe] bg-info-bg",
+          inbound ? "border-border bg-surface" : "border-info-border bg-info-bg",
         )}
       >
         <header className="mb-1 flex flex-wrap items-center gap-2 text-label text-ink-muted">

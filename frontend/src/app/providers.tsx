@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/overlays";
+import { ThemeProvider } from "@/lib/theme";
 import { isUnauthenticated } from "@/services/api";
 
 const PUBLIC_PATHS = ["/login", "/signup", "/forgot-password", "/reset-password", "/invite/", "/f/"];
@@ -17,7 +18,7 @@ function handleSignedOut(error: unknown) {
   window.location.assign(`/login?reason=expired&next=${encodeURIComponent(pathname + search)}`);
 }
 
-/** App-wide providers: server-data cache, tooltips, toasts. */
+/** App-wide providers: light / dark theme, server-data cache, tooltips, toasts. */
 export function Providers({ children }: { children: React.ReactNode }) {
   // One QueryClient per browser tab (created once, not on every render).
   const [queryClient] = useState(
@@ -39,11 +40,13 @@ export function Providers({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider delayDuration={300}>
-        {children}
-        <Toaster />
-      </TooltipProvider>
-    </QueryClientProvider>
+    <ThemeProvider>
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider delayDuration={300}>
+          {children}
+          <Toaster />
+        </TooltipProvider>
+      </QueryClientProvider>
+    </ThemeProvider>
   );
 }

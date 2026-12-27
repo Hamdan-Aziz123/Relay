@@ -140,7 +140,7 @@ export function AIAgentPage() {
         }
       />
       {dirty ? (
-        <div role="status" className="mb-4 flex items-center gap-3 rounded-control border border-[#fde68a] bg-warning-bg px-3 py-2 text-table text-warning-ink">
+        <div role="status" className="mb-4 flex items-center gap-3 rounded-control border border-warning-border bg-warning-bg px-3 py-2 text-table text-warning-ink">
           You have unsaved changes.
           <button type="button" className="ml-auto cursor-pointer font-medium underline" onClick={() => setDraft(config.data ?? null)}>
             Discard
@@ -564,7 +564,7 @@ function ApprovalTab({ draft, set }: { draft: Draft; set: Setter }) {
         </div>
       </div>
       {!draft.require_email_approval ? (
-        <p className="mt-3 rounded-control border border-[#fde68a] bg-warning-bg px-3 py-2 text-table text-warning-ink">
+        <p className="mt-3 rounded-control border border-warning-border bg-warning-bg px-3 py-2 text-table text-warning-ink">
           With approval off, anyone who can reply to a lead can send emails directly. AI never sends on its own either way.
         </p>
       ) : null}

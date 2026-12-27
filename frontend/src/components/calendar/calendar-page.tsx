@@ -264,7 +264,7 @@ function MonthGrid({
               <button
                 type="button"
                 onClick={() => onDay(day)}
-                className={cn("mb-1 flex size-6 cursor-pointer items-center justify-center rounded-full text-label", day === today ? "bg-primary font-semibold text-white" : "hover:bg-subtle")}
+                className={cn("mb-1 flex size-6 cursor-pointer items-center justify-center rounded-full text-label", day === today ? "bg-primary-fill font-semibold text-white" : "hover:bg-subtle")}
               >
                 {Number(day.slice(8))}
               </button>
