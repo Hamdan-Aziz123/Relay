@@ -14,3 +14,14 @@ mv to-install/Makefile.txt Makefile
 ```
 
 Read it first if you like: it's plain text.
+
+## New: `make seed-workspace` (your own organization with lots of demo data)
+
+After moving the Makefile (above), run:
+
+    make seed-workspace NAME="Your Name" EMAIL=you@example.com ORG="Your Company"
+
+It asks for a password twice (nothing is saved in a file) and fills every page:
+~125 leads, pipeline, inbox with AI drafts and approvals, meetings, automations,
+team members, notifications. Teammates use the same password. Details are at the
+top of `backend/scripts/seed_workspace.py`.

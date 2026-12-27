@@ -9,7 +9,7 @@ BACKEND_RUN := $(COMPOSE) run --rm --no-deps backend
 
 .DEFAULT_GOAL := help
 .PHONY: help check-env setup lock up down restart ps logs logs-backend logs-worker \
-        migrate revision psql seed web worker-ping test test-backend test-frontend \
+        migrate revision psql seed seed-workspace perf web worker-ping test test-backend test-frontend e2e \
         test-integration lint lint-backend lint-frontend format typecheck security gen-api reset
 
 help: ## Show this list
@@ -82,6 +82,17 @@ seed: ## Fill an EMPTY database with the demo (Skyline Realty + a second organiz
 	$(COMPOSE) run --rm backend python scripts/seed_demo.py; status=$$?; \
 	$(COMPOSE) start worker worker-ai beat; exit $$status
 
+seed-workspace: ## Lots of demo data in YOUR own organization: make seed-workspace NAME="..." EMAIL=... ORG="..."
+	@if [ -z "$(NAME)" ] || [ -z "$(EMAIL)" ] || [ -z "$(ORG)" ]; then \
+		echo 'Usage: make seed-workspace NAME="Your Name" EMAIL=you@example.com ORG="Your Company"'; exit 2; fi
+	@echo "Pausing the workers while the data is created (the seed does their work itself)…"
+	$(COMPOSE) stop worker worker-ai beat
+	$(COMPOSE) run --rm backend python scripts/seed_workspace.py --name "$(NAME)" --email "$(EMAIL)" --org "$(ORG)"; status=$$?; \
+	$(COMPOSE) start worker worker-ai beat; exit $$status
+
+perf: ## Speed check with 5,000 test leads (in a throw-away organization)
+	$(COMPOSE) run --rm backend python scripts/perf_check.py
+
 # ---------------------------------------------------------------- quality
 test: test-backend test-frontend ## Run all unit tests
 
@@ -99,6 +110,9 @@ benchmark-ai: ## Compare local models for lead qualification: make benchmark-ai 
 
 test-frontend: ## Frontend unit tests (Vitest)
 	cd frontend && npm test
+
+e2e: ## Browser tests (Playwright + accessibility). Needs `make up`; starts the frontend if needed
+	cd frontend && npx playwright test
 
 lint: lint-backend lint-frontend ## Lint backend and frontend
 
