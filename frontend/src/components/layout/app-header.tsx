@@ -1,8 +1,7 @@
 "use client";
 
-import { ChevronRight, Menu, Plus, Search } from "lucide-react";
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { Menu, Plus, Search } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -15,8 +14,8 @@ import {
 import { Kbd } from "@/components/ui/surfaces";
 import { useCurrentUser } from "@/hooks/use-current-user";
 
+import { Breadcrumbs } from "./breadcrumbs";
 import { CommandPalette, useQuickActions } from "./command-palette";
-import { findNavItem, findSettingsItem } from "./nav-items";
 import { NotificationsBell } from "./notifications-bell";
 import { ThemeToggle } from "./theme-toggle";
 
@@ -27,7 +26,8 @@ function isTyping(target: EventTarget | null): boolean {
 }
 
 /**
- * 64 px white header with breadcrumb (Shell board): Organization › Section › Page.
+ * 64 px header. Breadcrumb (Organization › Section › Page) on wide screens;
+ * on small screens it sits at the top of the page instead.
  *
  * Search (⌘K / Ctrl+K) opens the command menu (Phase 10). "New" quick-create
  * menu with one-key shortcuts: L lead, M meeting, W automation, N opens the
@@ -35,7 +35,6 @@ function isTyping(target: EventTarget | null): boolean {
  * light and dark mode.
  */
 export function AppHeader({ onOpenMenu }: { onOpenMenu?: () => void }) {
-  const pathname = usePathname();
   const { me } = useCurrentUser();
   const router = useRouter();
   const actions = useQuickActions();
@@ -67,13 +66,6 @@ export function AppHeader({ onOpenMenu }: { onOpenMenu?: () => void }) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [hasOrganization, actions, router]);
-  const current = findNavItem(pathname);
-  const settingsPage = findSettingsItem(pathname);
-
-  const crumbs: { label: string; href?: string }[] = [];
-  if (current) crumbs.push({ label: current.label, href: settingsPage ? current.href : undefined });
-  if (settingsPage) crumbs.push({ label: settingsPage.label });
-
   return (
     <header className="flex h-16 shrink-0 items-center gap-3 border-b border-border bg-surface px-4 sm:gap-4 sm:px-6">
       {onOpenMenu ? (
@@ -81,26 +73,8 @@ export function AppHeader({ onOpenMenu }: { onOpenMenu?: () => void }) {
           <Menu aria-hidden="true" />
         </Button>
       ) : null}
-      <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 whitespace-nowrap text-body">
-        <span className="truncate text-ink-muted">{me?.organization?.name ?? "Relay"}</span>
-        {crumbs.map((crumb, index) => {
-          const last = index === crumbs.length - 1;
-          return (
-            <span key={crumb.label} className="flex min-w-0 items-center gap-1.5">
-              <ChevronRight className="size-3.5 shrink-0 text-border-strong" aria-hidden="true" />
-              {crumb.href && !last ? (
-                <Link href={crumb.href} className="truncate text-ink-muted hover:text-ink">
-                  {crumb.label}
-                </Link>
-              ) : (
-                <span className="truncate font-semibold text-ink" aria-current={last ? "page" : undefined}>
-                  {crumb.label}
-                </span>
-              )}
-            </span>
-          );
-        })}
-      </nav>
+      {/* On small screens the breadcrumb moves to the top of the page (AppShell). */}
+      <Breadcrumbs className="hidden md:flex" />
       <div className="ml-auto flex items-center gap-2">
         {hasOrganization ? (
           <button

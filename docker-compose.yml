@@ -101,9 +101,15 @@ services:
   backend:
     <<: *backend-base
     # Apply database migrations, then start the API with auto-reload.
+    # --reload-dir app: restart only when application code changes (not tests or scripts).
+    # --timeout-keep-alive 75: keep idle connections open longer than the Next.js
+    #   proxy does (Node closes its idle sockets after 5 s). With uvicorn's default
+    #   of 5 s both sides closed at the same moment, and a request sent on a socket
+    #   the API had just closed failed with "socket hang up" → the app showed
+    #   "The Relay API is not responding" even though the API was running.
     command: >
       sh -c "alembic upgrade head &&
-             uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+             uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --reload-dir app --timeout-keep-alive 75"
     ports:
       - "127.0.0.1:8000:8000"
     healthcheck:

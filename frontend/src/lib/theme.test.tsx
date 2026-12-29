@@ -45,7 +45,7 @@ describe("theme", () => {
     expect(document.documentElement.classList.contains("dark")).toBe(false);
   });
 
-  it("the menu changes and saves the theme", async () => {
+  it("the toggle switches light ↔ dark and remembers it", async () => {
     const user = userEvent.setup();
     render(
       <ThemeProvider>
@@ -53,10 +53,13 @@ describe("theme", () => {
       </ThemeProvider>,
     );
     await act(async () => {});
-    await user.click(screen.getByRole("button", { name: /theme: system/i }));
-    await user.click(await screen.findByRole("menuitemradio", { name: /dark/i }));
+    // Light (no system preference in tests): the moon offers dark mode.
+    await user.click(screen.getByRole("button", { name: "Switch to dark mode" }));
     expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe("dark");
     expect(document.documentElement.classList.contains("dark")).toBe(true);
-    expect(screen.getByRole("button", { name: /theme: dark/i })).toBeInTheDocument();
+    // Dark: now the sun offers light mode.
+    await user.click(screen.getByRole("button", { name: "Switch to light mode" }));
+    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe("light");
+    expect(document.documentElement.classList.contains("dark")).toBe(false);
   });
 });

@@ -55,6 +55,24 @@ describe("apiRequest", () => {
     await expect(apiRequest("/health")).rejects.toMatchObject({ code: "NETWORK_ERROR", status: 0 });
   });
 
+  it("retries a read once when the proxy answers instead of the API", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response("Internal Server Error", { status: 500 }))
+      .mockResolvedValueOnce(jsonResponse({ status: "ok" }));
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(apiRequest("/health")).resolves.toEqual({ status: "ok" });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("never repeats a write on its own", async () => {
+    document.cookie = "relay_csrf=t; path=/";
+    const fetchMock = vi.fn().mockResolvedValue(new Response("Internal Server Error", { status: 500 }));
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(apiRequest("/leads", { method: "POST", json: {} })).rejects.toMatchObject({ code: "BACKEND_UNAVAILABLE" });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it("sends JSON bodies with the CSRF token from the cookie", async () => {
     document.cookie = "relay_csrf=token-from-cookie; path=/";
     const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ id: "1" }, 201));

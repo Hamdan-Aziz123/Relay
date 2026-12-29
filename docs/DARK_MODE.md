@@ -1,8 +1,9 @@
 # Dark mode
 
-The sun / moon button in the top bar (and on the sign-in pages) opens **Light · Dark · System**.
-"System" (the default) follows the computer's setting. The choice is saved in this browser
-(`localStorage`, key `relay-theme`).
+The sun / moon button in the top bar (and on the sign-in pages) switches light ↔ dark with one
+click. The icon shows where a click takes you: a moon in light mode, a sun in dark mode.
+Until the first click the theme follows the computer's setting ("system"). The choice is saved
+in this browser (`localStorage`, key `relay-theme`).
 
 How it works
 - Every colour is a CSS variable (design token) in `frontend/src/app/globals.css`.

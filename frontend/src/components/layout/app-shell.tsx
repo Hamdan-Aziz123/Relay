@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 
 import { AppBanners } from "./app-banners";
 import { AppHeader } from "./app-header";
+import { Breadcrumbs } from "./breadcrumbs";
 import { MobileNav } from "./mobile-nav";
 import { Sidebar } from "./sidebar";
 
@@ -49,6 +50,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <AppHeader onOpenMenu={() => setMenuOpen(true)} />
         <AppBanners />
         <main id="main" className="flex-1 px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
+          {/* Small screens: the breadcrumb sits here, the header only has the ☰ button and icons. */}
+          <Breadcrumbs className="mb-4 flex md:hidden" />
           {children}
         </main>
       </div>

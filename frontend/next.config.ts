@@ -45,6 +45,13 @@ const common = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  experimental: {
+    // How long the /api proxy waits for FastAPI. The default (30 s) is shorter
+    // than a slow local AI call ("Test connection" on an older Mac can take
+    // 30–90 s while Ollama loads the model), which then showed up as
+    // "The Relay API is not responding". The API has its own AI timeouts.
+    proxyTimeout: 120_000,
+  },
   async headers() {
     return [
       {

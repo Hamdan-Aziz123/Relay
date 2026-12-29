@@ -52,14 +52,13 @@ for (const theme of ["light", "dark"] as const) {
   });
 }
 
-test("theme menu switches light and dark and remembers it", async ({ page }) => {
+test("theme toggle switches light and dark and remembers it", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/login");
-  await page.getByRole("button", { name: /^Theme:/ }).click();
-  await page.getByRole("menuitemradio", { name: "Dark" }).click();
+  await page.getByRole("button", { name: "Switch to dark mode" }).click();
   await expect(page.locator("html")).toHaveClass(/dark/);
   await page.reload();
   await expect(page.locator("html")).toHaveClass(/dark/);
-  await page.getByRole("button", { name: /^Theme:/ }).click();
-  await page.getByRole("menuitemradio", { name: "Light" }).click();
+  await page.getByRole("button", { name: "Switch to light mode" }).click();
   await expect(page.locator("html")).not.toHaveClass(/dark/);
 });

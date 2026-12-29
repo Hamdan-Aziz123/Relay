@@ -120,6 +120,16 @@ async function send(
   }
 }
 
+const RETRY_DELAY_MS = 400;
+
+function pause(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function isJsonResponse(response: Response): boolean {
+  return (response.headers.get("content-type") ?? "").includes("application/json");
+}
+
 async function readBody(response: Response): Promise<unknown> {
   const contentType = response.headers.get("content-type") ?? "";
   return contentType.includes("application/json") ? response.json() : null;
@@ -130,7 +140,22 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   const method = (requestOptions.method ?? "GET").toUpperCase();
   const needsCsrf = UNSAFE_METHODS.has(method);
 
-  let response = await send(path, requestOptions, needsCsrf ? await csrfToken() : null);
+  let response: Response;
+  try {
+    response = await send(path, requestOptions, needsCsrf ? await csrfToken() : null);
+  } catch (error) {
+    // Reading data is safe to repeat: try once more after a short pause
+    // (e.g. the API was restarting after a code change).
+    if (needsCsrf) throw error;
+    await pause(RETRY_DELAY_MS);
+    response = await send(path, requestOptions, null);
+  }
+  if (!needsCsrf && response.status >= 500 && !isJsonResponse(response)) {
+    // The Next.js proxy answered instead of the API (connection reset or the
+    // API restarting). Only reads are retried: a POST might already have run.
+    await pause(RETRY_DELAY_MS);
+    response = await send(path, requestOptions, null);
+  }
   let data = await readBody(response);
 
   if (needsCsrf && response.status === 403 && isErrorEnvelope(data) && data.error.code === "CSRF_FAILED") {
@@ -152,7 +177,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     code: response.status >= 500 ? "BACKEND_UNAVAILABLE" : "HTTP_ERROR",
     message:
       response.status >= 500
-        ? "The Relay API is not responding. Is the backend running? (make up)"
+        ? "The Relay API didn't answer. If this keeps happening, check that the backend is running (make up) and look at `make logs-backend`."
         : `Request failed (${response.status}).`,
     request_id: response.headers.get("x-request-id"),
   });
